@@ -7,7 +7,6 @@
 //
 
 import Defaults
-import UIKit
 
 enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Identifiable, Storable, SystemImageable {
 
@@ -154,6 +153,8 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
 
         case .pictureInPicture: "pip.exit"
 
+        case .rotate: "rectangle.portrait.rotate"
+
         case .sleepTimer: "moon.zzz.fill"
 
         case .subtitles: "captions.bubble"
@@ -166,9 +167,7 @@ enum VideoPlayerActionButton: String, CaseIterable, Displayable, Equatable, Iden
 
     static var supportedCases: [Self] {
         #if os(iOS)
-        allCases.filter {
-            ($0 != .playbackDestination || Defaults[.Experimental.chromecast]) && ($0 != .rotate || UIDevice.isPhone)
-        }
+        allCases.filter { $0 != .playbackDestination || Defaults[.Experimental.chromecast] }
         #elseif os(tvOS)
         allCases.filter { $0 != .pictureInPicture }
         #else

@@ -47,27 +47,36 @@ struct VideoPlayer: View {
 
     @ContentBuilder
     var body: some View {
-        Container(
-            viewState: viewState,
-            mediaSession: mediaSession,
-            videoSize: { (mediaSession.player as? any VideoMediaPlayer)?.videoState.videoSize ?? .zero }
-        ) { videoLayout in
-            if let player = mediaSession.player as? any VideoMediaPlayer {
-                return player.videoPlayerBody(layout: videoLayout)
-                    .eraseToAnyView()
-                    .accessibilityHidden(true)
-                    .eraseToAnyView()
-            }
+        GeometryReader { geometry in
+            let size = viewState.isRotated ?
+                CGSize(width: geometry.size.height, height: geometry.size.width) :
+                geometry.size
 
-            #if os(iOS)
-            if mediaSession.isRemotePlayback {
-                return remotePlaybackBody.eraseToAnyView()
-            }
-            #endif
+            Container(
+                viewState: viewState,
+                mediaSession: mediaSession,
+                videoSize: { (mediaSession.player as? any VideoMediaPlayer)?.videoState.videoSize ?? .zero }
+            ) { videoLayout in
+                if let player = mediaSession.player as? any VideoMediaPlayer {
+                    return player.videoPlayerBody(layout: videoLayout)
+                        .eraseToAnyView()
+                        .accessibilityHidden(true)
+                        .eraseToAnyView()
+                }
 
-            return Color.black.eraseToAnyView()
-        } playbackControls: {
-            PlaybackControls()
+                #if os(iOS)
+                if mediaSession.isRemotePlayback {
+                    return remotePlaybackBody.eraseToAnyView()
+                }
+                #endif
+
+                return Color.black.eraseToAnyView()
+            } playbackControls: {
+                PlaybackControls()
+            }
+            .frame(width: size.width, height: size.height)
+            .rotationEffect(viewState.isRotated ? .degrees(90) : .zero)
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .onAppear {
             if mediaSession.player == nil, mediaSession.state != .stopped {

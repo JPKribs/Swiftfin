@@ -92,22 +92,6 @@ extension VideoPlayer {
             #endif
         }
 
-        #if os(iOS)
-        func rotate() {
-            guard let windowScene = viewIfLoaded?.window?.windowScene else { return }
-
-            let orientations: UIInterfaceOrientationMask = windowScene.effectiveGeometry.interfaceOrientation.isLandscape ?
-                .portrait : .landscape
-
-            windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { [weak self] error in
-                Task { @MainActor [weak self] in
-                    self?.logger.error("Unable to rotate video player: \(error.localizedDescription)")
-                    self?.viewState.toastProxy.present(L10n.unableToRotatePlayer, systemName: "exclamationmark.triangle")
-                }
-            }
-        }
-        #endif
-
         private var tabletopRegion: CGRect? {
             (view as? LayoutView)?.tabletopRegion
         }
@@ -118,6 +102,9 @@ extension VideoPlayer {
 
         private var playbackControlsSafeAreaInsets: UIEdgeInsets {
             var insets = view.safeAreaInsets
+            if viewState.isRotated, let window = view.window?.safeAreaInsets {
+                insets = UIEdgeInsets(top: window.right, left: window.top, bottom: window.left, right: window.bottom)
+            }
             insets.top = max(0, insets.top - playbackControlsTopInset)
             return insets
         }

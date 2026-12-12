@@ -49,6 +49,15 @@ extension Backport where Content: View {
     }
 
     @ContentBuilder
+    func scrollEdgeEffectHidden() -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectHidden()
+        } else {
+            content
+        }
+    }
+
+    @ContentBuilder
     func scrollEdgeEffectStyle(
         _ style: ScrollEdgeEffectStyle?,
         for edges: Edge.Set

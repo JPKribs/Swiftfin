@@ -105,6 +105,8 @@ extension VideoPlayer.UIContainerViewController {
                     .coordinatedFocus(ViewState.Focus.supplementTabs)
                 }
                 .scrollIfLargerThanContainer(axes: .horizontal, alignment: .leading)
+                .backport
+                .scrollEdgeEffectHidden()
             }
             #if os(tvOS)
             .edgePadding(.horizontal)

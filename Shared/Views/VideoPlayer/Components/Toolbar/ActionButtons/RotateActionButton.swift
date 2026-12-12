@@ -19,9 +19,11 @@ extension VideoPlayer.PlaybackControls.Toolbar.ActionButtons {
         var body: some View {
             Button(
                 L10n.rotate,
-                systemImage: VideoPlayerActionButton.rotate.systemImage
+                systemImage: viewState.isRotated ?
+                    VideoPlayerActionButton.rotate.secondarySystemImage :
+                    VideoPlayerActionButton.rotate.systemImage
             ) {
-                viewState.rotate()
+                viewState.isRotated.toggle()
             }
             .accessibilityIdentifier("rotatePlayerButton")
         }

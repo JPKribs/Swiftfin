@@ -42,10 +42,6 @@ extension VideoPlayer.PlaybackControls.Toolbar {
             var filteredButtons = rawButtons
 
             #if os(iOS)
-            if !UIDevice.isPhone {
-                filteredButtons.removeAll(equalTo: .rotate)
-            }
-
             if !isChromecastEnabled {
                 filteredButtons.removeAll(equalTo: .playbackDestination)
             }
