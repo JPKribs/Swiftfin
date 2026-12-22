@@ -43,9 +43,11 @@ struct NavigationInjectionView: View {
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             content
+                .loadingIndicator()
                 .trackingFrame(for: .layoutContainer)
                 .navigationDestination(for: NavigationRoute.self) { route in
                     route.destination
+                        .loadingIndicator()
                         .trackingFrame(for: .layoutContainer)
                         .removingViewContext(.isTabRoot)
                         .environment(

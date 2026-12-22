@@ -63,3 +63,24 @@ extension Backport where Content: View {
         }
     }
 }
+
+@available(iOS, obsoleted: 26.0)
+@MainActor
+extension Backport where Content == ButtonRole {
+
+    static var close: ButtonRole? {
+        if #available(iOS 26.0, *) {
+            .close
+        } else {
+            nil
+        }
+    }
+
+    static var confirm: ButtonRole? {
+        if #available(iOS 26.0, *) {
+            .confirm
+        } else {
+            nil
+        }
+    }
+}

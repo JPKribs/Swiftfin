@@ -263,3 +263,17 @@ extension FormatStyle where Self == IntBitRateFormatStyle {
         IntBitRateFormatStyle()
     }
 }
+
+struct ItemCountFormatStyle: FormatStyle {
+
+    func format(_ value: Int) -> String {
+        "\(value.formatted()) \(value == 1 ? L10n.item : L10n.items)"
+    }
+}
+
+extension FormatStyle where Self == ItemCountFormatStyle {
+
+    static var itemCount: ItemCountFormatStyle {
+        ItemCountFormatStyle()
+    }
+}

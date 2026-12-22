@@ -77,8 +77,10 @@ struct MainTabView: View {
                 .withViewContext(.isTabRoot)
                 #if os(iOS)
                 .if(tabCoordinator.tabs.first?.item.id == tab.item.id) { view in
-                    view.topBarTrailing {
-                        FirstTabSettingsBarButton()
+                    view.toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            FirstTabSettingsBarButton()
+                        }
                     }
                 }
                 #endif

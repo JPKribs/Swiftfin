@@ -233,6 +233,13 @@ extension View {
     }
 
     @ContentBuilder
+    func isLoading(_ isLoading: Bool) -> some View {
+        transformPreference(IsLoadingPreferenceKey.self) { value in
+            value = value || isLoading
+        }
+    }
+
+    @ContentBuilder
     func isSelected(_ isSelected: Bool) -> some View {
         environment(\.isSelected, isSelected)
     }
@@ -251,6 +258,11 @@ extension View {
         modifier(
             LetterPickerBarModifier(viewModel: filterViewModel)
         )
+    }
+
+    @ContentBuilder
+    func loadingIndicator() -> some View {
+        modifier(LoadingIndicatorModifier())
     }
 
     @ContentBuilder
@@ -396,16 +408,6 @@ extension View {
     @ContentBuilder
     func sinceLastDisappear(perform action: @escaping (TimeInterval) -> Void) -> some View {
         modifier(SinceLastDisappearModifier(action: action))
-    }
-
-    @ContentBuilder
-    func topBarTrailing(@ContentBuilder content: @escaping () -> some View) -> some View {
-        toolbar {
-            ToolbarItemGroup(
-                placement: .topBarTrailing,
-                content: content
-            )
-        }
     }
 
     // MARK: debug

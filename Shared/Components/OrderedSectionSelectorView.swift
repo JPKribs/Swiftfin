@@ -52,18 +52,6 @@ struct OrderedSectionSelectorView<Element: Displayable & Hashable>: View {
     }
 
     @ContentBuilder
-    private var editButton: some View {
-        Button(isReordering ? L10n.done : L10n.edit) {
-            editMode?.wrappedValue = isReordering ? .inactive : .active
-        }
-        #if os(iOS)
-        .backport
-            .buttonStyle(.glass)
-            .controlSize(.small)
-        #endif
-    }
-
-    @ContentBuilder
     private func button(
         for element: Element,
         @ContentBuilder content: () -> some View
@@ -124,8 +112,29 @@ struct OrderedSectionSelectorView<Element: Displayable & Hashable>: View {
         }
         .animation(.linear(duration: 0.2), value: selection.value)
         .animation(.linear(duration: 0.2), value: editMode?.wrappedValue)
+        .interactiveDismissDisabled(isReordering)
         .toolbar {
-            editButton
+            if isReordering {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(
+                        L10n.done,
+                        systemImage: "checkmark",
+                        role: Backport.confirm
+                    ) {
+                        editMode?.wrappedValue = .inactive
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .labelStyle(.iconOnly)
+                }
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.edit) {
+                        editMode?.wrappedValue = .active
+                    }
+                    .tint(.primary)
+                }
+            }
         }
     }
 }
