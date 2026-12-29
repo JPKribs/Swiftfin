@@ -164,7 +164,7 @@ final class ServerSocketManager {
                         logger.debug("Socket retrying...")
 
                     case let .connected(url):
-                        logger.info("Socket connected", metadata: ["url": .stringConvertible(url)])
+                        logger.info("Socket connected", metadata: ["host": .string(url.host() ?? .empty)])
                         isConnected.send(true)
 
                     case .disconnected:

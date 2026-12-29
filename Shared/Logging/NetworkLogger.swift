@@ -16,16 +16,32 @@ extension NetworkLogger {
 
     static func swiftfin() -> NetworkLogger {
         var configuration = NetworkLogger.Configuration()
+        configuration.sensitiveHeaders = ["Authorization"]
+        configuration.sensitiveQueryItems = ["api_key", "apikey", "secret"]
 
         configuration.willHandleEvent = { event -> LoggerStore.Event? in
             if case var LoggerStore.Event.networkTaskCompleted(task) = event {
-                guard let url = task.originalRequest.url,
-                      let requestBody = task.requestBody
-                else {
+                guard let url = task.originalRequest.url else {
                     return event
                 }
 
                 let pathComponents = url.pathComponents
+
+                if pathComponents.contains("QuickConnect") || pathComponents.contains("ClientLog") ||
+                    pathComponents.last == "AuthenticateWithQuickConnect" || pathComponents.suffix(2) == ["Auth", "Keys"] {
+                    task.requestBody = nil
+                    task.responseBody = nil
+
+                    return LoggerStore.Event.networkTaskCompleted(task)
+                }
+
+                if pathComponents.last == "AuthenticateByName" {
+                    task.responseBody = nil
+                }
+
+                guard let requestBody = task.requestBody else {
+                    return LoggerStore.Event.networkTaskCompleted(task)
+                }
 
                 if pathComponents.last == "AuthenticateByName",
                    var body = try? JSONDecoder().decode(AuthenticateUserByName.self, from: requestBody) {

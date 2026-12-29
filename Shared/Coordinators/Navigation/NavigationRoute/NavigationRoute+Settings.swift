@@ -7,7 +7,6 @@
 //
 
 import JellyfinAPI
-import PulseUI
 import SwiftUI
 
 extension NavigationRoute {
@@ -258,7 +257,7 @@ extension NavigationRoute {
         NavigationRoute(
             id: "log"
         ) {
-            ConsoleView()
+            LogsView()
         }
     }
 
