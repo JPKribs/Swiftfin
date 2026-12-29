@@ -27,9 +27,17 @@ struct DevicesView: View {
     @State
     private var selectedDevices: Set<String> = []
     @State
-    private var isEditing: Bool = false
+    private var editMode: EditMode = .inactive
     @State
     private var viewModel = DevicesViewModel()
+
+    private var isAllSelected: Bool {
+        selectedDevices.count == viewModel.devices.count
+    }
+
+    private var isEditing: Bool {
+        editMode.isEditing
+    }
 
     @ContentBuilder
     var body: some View {
@@ -48,36 +56,53 @@ struct DevicesView: View {
             }
         }
         .animation(.linear(duration: 0.2), value: viewModel.state)
-        .navigationTitle(L10n.devices)
+        .navigationTitle(isEditing ? selectedDevices.count.formatted(.itemCount) : L10n.devices)
         .toolbarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isEditing)
+        .interactiveDismissDisabled(isEditing)
+        .environment(\.editMode, $editMode)
         .refreshable {
             viewModel.refresh()
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                if isEditing {
-                    navigationBarSelectView
+            if isEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button((isAllSelected ? L10n.deselectAll : L10n.selectAll).localizedCapitalized) {
+                        selectedDevices = isAllSelected ? [] : Set(viewModel.devices.compactMap(\.id))
+                    }
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .navigationBarTrailing) {
-                if viewModel.devices.isNotEmpty {
-                    navigationBarEditView
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
+                        editMode = .inactive
+                        UIDevice.impact(.light)
+                        selectedDevices.removeAll()
+                    }
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .bottomBar) {
-                if isEditing {
-                    Button(L10n.delete, role: .destructive) {
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Spacer()
+
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
                         isPresentingDeleteSelectionConfirmation = true
                     }
                     .backport
                     .buttonStyle(.glassProminent)
                     .disabled(selectedDevices.isEmpty)
                 }
+            } else if viewModel.devices.isNotEmpty, !viewModel.background.is(.refreshing) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.edit) {
+                        editMode = .active
+                        UIDevice.impact(.light)
+                    }
+                    .tint(.primary)
+                }
             }
         }
+        .isLoading(viewModel.background.is(.refreshing))
         .onFirstAppear {
             viewModel.refresh()
         }
@@ -157,67 +182,6 @@ struct DevicesView: View {
         .listStyle(.plain)
     }
 
-    // MARK: - Navigation Bar Edit Content
-
-    @ContentBuilder
-    private var navigationBarEditView: some View {
-        if viewModel.background.is(.refreshing) {
-            ProgressView()
-        } else if isEditing {
-            Button(L10n.cancel, role: .cancel) {
-                isEditing = false
-                UIDevice.impact(.light)
-                selectedDevices.removeAll()
-            }
-            .foregroundStyle(.primary, .secondary)
-            .if(true) { view in
-                if #available(iOS 26.0, *) {
-                    view
-                } else {
-                    view
-                        .backport
-                        .buttonStyle(.glass)
-                }
-            }
-            .controlSize(.small)
-        } else {
-            Button(L10n.edit) {
-                isEditing = true
-                UIDevice.impact(.light)
-            }
-            .backport
-            .buttonStyle(.glass)
-            .controlSize(.small)
-        }
-    }
-
-    // MARK: - Navigation Bar Select/Remove All Content
-
-    @ContentBuilder
-    private var navigationBarSelectView: some View {
-        let isAllSelected: Bool = selectedDevices.count == viewModel.devices.count
-
-        Button(isAllSelected ? L10n.removeAll : L10n.selectAll) {
-            if isAllSelected {
-                selectedDevices = []
-            } else {
-                selectedDevices = Set(viewModel.devices.compactMap(\.id))
-            }
-        }
-        .foregroundStyle(.primary, .secondary)
-        .if(true) { view in
-            if #available(iOS 26.0, *) {
-                view
-            } else {
-                view
-                    .backport
-                    .buttonStyle(.glass)
-            }
-        }
-        .controlSize(.small)
-        .enabled(isEditing)
-    }
-
     // MARK: - Delete Selected Devices Confirmation Actions
 
     @ContentBuilder
@@ -226,7 +190,7 @@ struct DevicesView: View {
 
         Button(L10n.confirm, role: .destructive) {
             viewModel.delete(ids: selectedDevices)
-            isEditing = false
+            editMode = .inactive
             selectedDevices.removeAll()
         }
     }

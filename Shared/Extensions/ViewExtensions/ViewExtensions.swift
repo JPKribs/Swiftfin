@@ -239,6 +239,11 @@ extension View {
     }
 
     @ContentBuilder
+    func isLoading(_ isLoading: () -> Bool) -> some View {
+        self.isLoading(isLoading())
+    }
+
+    @ContentBuilder
     func isSelected(_ isSelected: Bool) -> some View {
         environment(\.isSelected, isSelected)
     }

@@ -15,7 +15,7 @@ struct ItemSubtitlesView: View {
     private var router
 
     @State
-    private var isEditing = false
+    private var editMode: EditMode = .inactive
     @State
     private var isPresentingDeleteConfirmation = false
     @State
@@ -39,6 +39,10 @@ struct ItemSubtitlesView: View {
         self.viewModel = .init(item: item)
     }
 
+    private var isEditing: Bool {
+        editMode.isEditing
+    }
+
     @ContentBuilder
     var body: some View {
         ZStack {
@@ -56,9 +60,10 @@ struct ItemSubtitlesView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .navigationTitle(L10n.subtitles)
-        .navigationBarBackButtonHidden(isEditing)
+        .navigationTitle(isEditing ? selectedSubtitles.count.formatted(.itemCount) : L10n.subtitles)
         .toolbarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(isEditing)
+        .interactiveDismissDisabled(isEditing)
         .errorAlert(viewModel.events)
         .if(!isEditing) { view in
             view
@@ -67,74 +72,53 @@ struct ItemSubtitlesView: View {
                 }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if isEditing {
-                    Button(isAllSelected ? L10n.removeAll : L10n.selectAll) {
-                        toggleAllSelection()
-                    }
-                    .foregroundStyle(.primary, .secondary)
-                    .if(true) { view in
-                        if #available(iOS 26.0, *) {
-                            view
-                        } else {
-                            view
-                                .backport
-                                .buttonStyle(.glass)
-                        }
-                    }
-                    .controlSize(.small)
+            if isEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button((isAllSelected ? L10n.deselectAll : L10n.selectAll).localizedCapitalized, action: toggleAllSelection)
+                        .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .topBarTrailing) {
-                if isEditing {
-                    Button(L10n.cancel, role: .cancel) {
-                        isEditing = false
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
+                        editMode = .inactive
                         selectedSubtitles.removeAll()
                     }
-                    .foregroundStyle(.primary, .secondary)
-                    .if(true) { view in
-                        if #available(iOS 26.0, *) {
-                            view
-                        } else {
-                            view
-                                .backport
-                                .buttonStyle(.glass)
-                        }
-                    }
-                    .controlSize(.small)
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .bottomBar) {
-                if isEditing {
-                    Button(L10n.delete, role: .destructive) {
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Spacer()
+
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
                         isPresentingDeleteConfirmation = true
                     }
                     .backport
                     .buttonStyle(.glassProminent)
                     .disabled(selectedSubtitles.isEmpty)
                 }
-            }
-        }
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.updating),
-            isHidden: isEditing || !hasSubtitles
-        ) {
-            Button(L10n.uploadFile, systemImage: "plus") {
-                router.route(to: .uploadSubtitle(viewModel: viewModel))
-            }
+            } else if hasSubtitles {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu(L10n.options, systemImage: "ellipsis") {
+                        Button(L10n.uploadFile, systemImage: "plus") {
+                            router.route(to: .uploadSubtitle(viewModel: viewModel))
+                        }
 
-            Button(L10n.search, systemImage: "magnifyingglass") {
-                router.route(to: .searchSubtitle(viewModel: viewModel))
-            }
+                        Button(L10n.search, systemImage: "magnifyingglass") {
+                            router.route(to: .searchSubtitle(viewModel: viewModel))
+                        }
 
-            if viewModel.externalSubtitles.isNotEmpty {
-                Button(L10n.edit, systemImage: "checkmark.circle") {
-                    isEditing = true
+                        if viewModel.externalSubtitles.isNotEmpty {
+                            Button(L10n.edit, systemImage: "checkmark.circle") {
+                                editMode = .active
+                            }
+                        }
+                    }
+                    .tint(.primary)
                 }
             }
         }
+        .environment(\.editMode, $editMode)
+        .isLoading(viewModel.background.is(.updating))
         .confirmationDialog(
             L10n.delete,
             isPresented: $isPresentingDeleteConfirmation,
@@ -145,7 +129,7 @@ struct ItemSubtitlesView: View {
             Button(L10n.delete, role: .destructive) {
                 viewModel.delete(selectedSubtitles)
                 selectedSubtitles.removeAll()
-                isEditing = false
+                editMode = .inactive
             }
         } message: {
             Text(L10n.deleteSelectedConfirmation)

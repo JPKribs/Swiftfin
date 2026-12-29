@@ -67,38 +67,42 @@ struct PluginsView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.refreshing)
-        ) {
-            Section {
-                Button(L10n.repositories, systemImage: "shippingbox") {
-                    router.route(to: .pluginRepositories(viewModel: viewModel.repositoriesViewModel))
-                }
-            }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu(L10n.options, systemImage: "ellipsis") {
+                    Section {
+                        Button(L10n.repositories, systemImage: "shippingbox") {
+                            router.route(to: .pluginRepositories(viewModel: viewModel.repositoriesViewModel))
+                        }
+                    }
 
-            Section(L10n.filters) {
-                Picker(L10n.status, systemImage: "puzzlepiece.extension", selection: $viewModel.environment.isInstalled) {
-                    Text(L10n.all)
-                        .tag(Bool?.none)
-                    Text(L10n.installed)
-                        .tag(Bool?.some(true))
-                    Text(L10n.available)
-                        .tag(Bool?.some(false))
-                }
-                .pickerStyle(.menu)
+                    Section(L10n.filters) {
+                        Picker(L10n.status, systemImage: "puzzlepiece.extension", selection: $viewModel.environment.isInstalled) {
+                            Text(L10n.all)
+                                .tag(Bool?.none)
+                            Text(L10n.installed)
+                                .tag(Bool?.some(true))
+                            Text(L10n.available)
+                                .tag(Bool?.some(false))
+                        }
+                        .pickerStyle(.menu)
 
-                Picker(L10n.category, systemImage: "square.grid.2x2", selection: $viewModel.environment.category) {
-                    Text(L10n.all)
-                        .tag(PluginCategory?.none)
+                        Picker(L10n.category, systemImage: "square.grid.2x2", selection: $viewModel.environment.category) {
+                            Text(L10n.all)
+                                .tag(PluginCategory?.none)
 
-                    ForEach(viewModel.categories, id: \.self) { category in
-                        category.displayText
-                            .tag(PluginCategory?.some(category))
+                            ForEach(viewModel.categories, id: \.self) { category in
+                                category.displayText
+                                    .tag(PluginCategory?.some(category))
+                            }
+                        }
+                        .pickerStyle(.menu)
                     }
                 }
-                .pickerStyle(.menu)
+                .tint(.primary)
             }
         }
+        .isLoading(viewModel.background.is(.refreshing))
         .errorAlert(viewModel.events)
     }
 }

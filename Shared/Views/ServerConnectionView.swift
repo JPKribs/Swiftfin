@@ -80,14 +80,8 @@ struct ServerConnectionView: View {
                                 await viewModel.evaluateAutoSwitchConnection()
                             }
                         } label: {
-                            HStack {
-                                Text(L10n.evaluate)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                                if viewModel.isEvaluatingAutoSwitchConnection {
-                                    ProgressView()
-                                }
-                            }
+                            Text(L10n.evaluate)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .disabled(viewModel.isEvaluatingAutoSwitchConnection)
                     }
@@ -115,19 +109,26 @@ struct ServerConnectionView: View {
             }
         } toolbar: {
             if viewModel.connections.count > 1 {
-                Button(isEditing ? L10n.done : L10n.edit) {
-                    editMode = isEditing ? .inactive : .active
+                if isEditing {
+                    Button(L10n.done, systemImage: "checkmark", role: Backport.confirm) {
+                        editMode = .inactive
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .labelStyle(.iconOnly)
+                } else {
+                    Button(L10n.edit) {
+                        editMode = .active
+                    }
+                    .tint(.primary)
                 }
-                #if os(iOS)
-                .backport
-                    .buttonStyle(.glass)
-                    .controlSize(.small)
-                #endif
             }
         }
         .environment(\.editMode, $editMode)
         .animation(.linear(duration: 0.1), value: isEditing)
         .animation(.linear(duration: 0.1), value: viewModel.connections)
         .animation(.linear(duration: 0.1), value: viewModel.isAutoSwitchEnabled)
+        .interactiveDismissDisabled(isEditing)
+        .isLoading(viewModel.isEvaluatingAutoSwitchConnection)
     }
 }

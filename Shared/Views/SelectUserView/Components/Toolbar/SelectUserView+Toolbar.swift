@@ -108,7 +108,7 @@ extension SelectUserView {
         @ContentBuilder
         private var editView: some View {
             Button(action: toggleUsers) {
-                Text(selectedUsers.count == allUsers.count ? L10n.removeAll : L10n.selectAll)
+                Text((selectedUsers.count == allUsers.count ? L10n.deselectAll : L10n.selectAll).localizedCapitalized)
                     .frame(maxWidth: .infinity, minHeight: buttonHeight)
             }
             .frame(minWidth: 100, maxWidth: 300)
@@ -126,6 +126,8 @@ extension SelectUserView {
                 Text(L10n.delete)
                     .frame(maxWidth: .infinity, minHeight: buttonHeight)
             }
+            .backport
+            .buttonStyle(.glassProminent)
             .frame(minWidth: 100, maxWidth: 300)
             .disabled(selectedUsers.isEmpty)
         }

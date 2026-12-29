@@ -36,28 +36,14 @@ extension View {
         disabled: Bool = false,
         _ action: @escaping () -> Void
     ) -> some View {
-        modifier(
-            NavigationBarCloseButtonModifier(
-                disabled: disabled,
-                action: action
-            )
-        )
-    }
-
-    @ContentBuilder
-    func navigationBarMenuButton(
-        isLoading: Bool = false,
-        isHidden: Bool = false,
-        @ContentBuilder
-        _ items: @escaping () -> some View
-    ) -> some View {
-        modifier(
-            NavigationBarMenuButtonModifier(
-                isLoading: isLoading,
-                isHidden: isHidden,
-                menuContent: items
-            )
-        )
+        navigationBarBackButtonHidden()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.close, systemImage: "xmark", role: Backport.close, action: action)
+                        .tint(.primary)
+                        .disabled(disabled)
+                }
+            }
     }
 
     @ContentBuilder

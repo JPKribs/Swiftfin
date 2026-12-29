@@ -81,9 +81,12 @@ struct FilterView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            resetButton
-                .enabled(viewModel.isFilterSelected(type: type))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                resetButton
+                    .tint(.primary)
+                    .disabled(!viewModel.isFilterSelected(type: type))
+            }
         }
         #endif
     }

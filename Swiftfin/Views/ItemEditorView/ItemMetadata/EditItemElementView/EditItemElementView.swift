@@ -30,30 +30,13 @@ struct EditItemElementView<Editor: ItemComponentEditor>: View {
 
     private let viewModel: ItemComponentEditorViewModel<Editor>
 
+    private var isAllSelected: Bool {
+        selectedElements.count == elements.count
+    }
+
     init(viewModel: ItemComponentEditorViewModel<Editor>) {
         self.viewModel = viewModel
         self.elements = viewModel.editor.elements(in: viewModel.item)
-    }
-
-    @ContentBuilder
-    private var navigationBarSelectView: some View {
-        let isAllSelected = selectedElements.count == (elements.count)
-
-        Button(isAllSelected ? L10n.removeAll : L10n.selectAll) {
-            selectedElements = isAllSelected ? [] : Set(elements)
-        }
-        .foregroundStyle(.primary, .secondary)
-        .if(true) { view in
-            if #available(iOS 26.0, *) {
-                view
-            } else {
-                view
-                    .backport
-                    .buttonStyle(.glass)
-            }
-        }
-        .controlSize(.small)
-        .enabled(isEditing)
     }
 
     @ContentBuilder
@@ -108,92 +91,80 @@ struct EditItemElementView<Editor: ItemComponentEditor>: View {
     @ContentBuilder
     var body: some View {
         contentView
-            .navigationTitle(viewModel.editor.displayText)
+            .navigationTitle(isEditing ? Text(selectedElements.count, format: .itemCount) : viewModel.editor.displayText)
             .toolbarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(isEditing || isReordering)
+            .interactiveDismissDisabled(isEditing || isReordering)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if isEditing {
-                        navigationBarSelectView
+                if isEditing {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button((isAllSelected ? L10n.deselectAll : L10n.selectAll).localizedCapitalized) {
+                            selectedElements = isAllSelected ? [] : Set(elements)
+                        }
+                        .tint(.primary)
                     }
-                }
 
-                ToolbarItem(placement: .topBarTrailing) {
-                    if isEditing || isReordering {
-                        Button(L10n.cancel, role: .cancel) {
-                            if isEditing {
-                                isEditing.toggle()
-                            }
-
-                            if isReordering {
-                                elements = viewModel.editor.elements(in: viewModel.item)
-                                isReordering.toggle()
-                            }
-
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
+                            isEditing = false
                             UIDevice.impact(.light)
                             selectedElements.removeAll()
                         }
-                        .foregroundStyle(.primary, .secondary)
-                        .if(true) { view in
-                            if #available(iOS 26.0, *) {
-                                view
-                            } else {
-                                view
-                                    .backport
-                                    .buttonStyle(.glass)
+                        .tint(.primary)
+                    }
+
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        Spacer()
+
+                        Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                            isPresentingDeletionConfirmation = true
+                        }
+                        .backport
+                        .buttonStyle(.glassProminent)
+                        .disabled(selectedElements.isEmpty)
+                    }
+                } else if isReordering {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
+                            elements = viewModel.editor.elements(in: viewModel.item)
+                            isReordering = false
+                            UIDevice.impact(.light)
+                        }
+                        .tint(.primary)
+                    }
+
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                            viewModel.reorder(elements)
+                            isReordering = false
+                        }
+                        .backport
+                        .buttonStyle(.glassProminent)
+                        .disabled(viewModel.editor.elements(in: viewModel.item) == elements)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu(L10n.options, systemImage: "ellipsis") {
+                            Button(L10n.add, systemImage: "plus") {
+                                router.route(to: .addItemElement(viewModel: viewModel))
+                            }
+
+                            if elements.isNotEmpty == true {
+                                Button(L10n.edit, systemImage: "checkmark.circle") {
+                                    isEditing = true
+                                }
+
+                                Button(L10n.reorder, systemImage: "arrow.up.arrow.down") {
+                                    isReordering = true
+                                }
                             }
                         }
-                        .controlSize(.small)
-                    }
-                }
-
-                ToolbarItem(placement: .bottomBar) {
-                    Group {
-                        if isEditing {
-                            Button(L10n.delete, role: .destructive) {
-                                isPresentingDeletionConfirmation = true
-                            }
-                            .backport
-                            .buttonStyle(.glassProminent)
-                        } else if isReordering {
-                            let saveAction: () -> Void = {
-                                viewModel.reorder(elements)
-                                isReordering = false
-                            }
-
-                            if #available(iOS 26, *) {
-                                Button(L10n.save, role: .confirm, action: saveAction)
-                            } else {
-                                Button(L10n.save, action: saveAction)
-                                    .backport
-                                    .buttonStyle(.glassProminent)
-                            }
-                        }
-                    }
-                    .enabled(
-                        (isEditing && selectedElements.isNotEmpty) ||
-                            viewModel.editor.elements(in: viewModel.item) != elements
-                    )
-                }
-            }
-            .navigationBarMenuButton(
-                isLoading: viewModel.background.states.contains(where: { $0 == .searching || $0 == .updating }),
-                isHidden: isEditing || isReordering
-            ) {
-                Button(L10n.add, systemImage: "plus") {
-                    router.route(to: .addItemElement(viewModel: viewModel))
-                }
-
-                if elements.isNotEmpty == true {
-                    Button(L10n.edit, systemImage: "checkmark.circle") {
-                        isEditing = true
-                    }
-
-                    Button(L10n.reorder, systemImage: "arrow.up.arrow.down") {
-                        isReordering = true
+                        .tint(.primary)
                     }
                 }
             }
+            .environment(\.editMode, .constant(isEditing || isReordering ? .active : .inactive))
+            .isLoading(viewModel.background.states.contains(where: { $0 == .searching || $0 == .updating }))
             .onChange(of: viewModel.editor.elements(in: viewModel.item)) { _, updatedElements in
                 elements = updatedElements
             }

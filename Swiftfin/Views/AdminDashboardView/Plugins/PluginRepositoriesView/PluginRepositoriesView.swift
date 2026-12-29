@@ -89,22 +89,19 @@ struct PluginRepositoriesView: View {
         .animation(.linear(duration: 0.1), value: viewModel.repositories)
         .navigationTitle(L10n.repositories)
         .toolbarTitleDisplayMode(.inline)
-        .topBarTrailing {
-            if viewModel.background.is(.updating) || viewModel.background.is(.refreshing) {
-                ProgressView()
-            }
-
+        .toolbar {
             if viewModel.state == .content, viewModel.repositories.isNotEmpty {
-                Button(L10n.add) {
-                    router.route(to: .addPluginRepository(viewModel: viewModel))
-                    UIDevice.impact(.light)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.add, systemImage: "plus") {
+                        router.route(to: .addPluginRepository(viewModel: viewModel))
+                        UIDevice.impact(.light)
+                    }
+                    .tint(.primary)
+                    .disabled(viewModel.background.is(.updating) || viewModel.background.is(.refreshing))
                 }
-                .backport
-                .buttonStyle(.glassProminent)
-                .controlSize(.small)
-                .disabled(viewModel.background.is(.updating) || viewModel.background.is(.refreshing))
             }
         }
+        .isLoading(viewModel.background.is(.updating) || viewModel.background.is(.refreshing))
         .refreshable {
             guard !viewModel.background.is(.updating) else { return }
 

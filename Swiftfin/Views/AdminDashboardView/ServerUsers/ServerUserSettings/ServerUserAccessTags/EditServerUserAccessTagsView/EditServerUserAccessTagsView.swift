@@ -25,7 +25,7 @@ struct EditServerUserAccessTagsView: View {
     @State
     private var selectedTags: Set<TagWithAccess> = []
     @State
-    private var isEditing: Bool = false
+    private var editMode: EditMode = .inactive
 
     let viewModel: ServerUserAdminViewModel
 
@@ -50,6 +50,14 @@ struct EditServerUserAccessTagsView: View {
             .map { TagWithAccess(tag: $0, access: false) } ?? []
     }
 
+    private var isAllSelected: Bool {
+        selectedTags.count == blockedTags.count + allowedTags.count
+    }
+
+    private var isEditing: Bool {
+        editMode.isEditing
+    }
+
     @ContentBuilder
     var body: some View {
         ZStack {
@@ -63,62 +71,57 @@ struct EditServerUserAccessTagsView: View {
             }
         }
         .toolbarTitleDisplayMode(.inline)
-        .navigationTitle(L10n.accessTags.localizedCapitalized)
         .navigationBarBackButtonHidden(isEditing)
+        .interactiveDismissDisabled(isEditing)
+        .navigationTitle(isEditing ? selectedTags.count.formatted(.itemCount) : L10n.accessTags.localizedCapitalized)
         .refreshable {
             viewModel.refresh()
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if isEditing {
-                    navigationBarSelectView
+            if isEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button((isAllSelected ? L10n.deselectAll : L10n.selectAll).localizedCapitalized) {
+                        selectedTags = isAllSelected ? [] : Set(blockedTags + allowedTags)
+                    }
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .topBarTrailing) {
-                if isEditing {
-                    Button(L10n.cancel, role: .cancel) {
-                        isEditing = false
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
+                        editMode = .inactive
                         UIDevice.impact(.light)
                         selectedTags.removeAll()
                     }
-                    .foregroundStyle(.primary, .secondary)
-                    .if(true) { view in
-                        if #available(iOS 26.0, *) {
-                            view
-                        } else {
-                            view
-                                .backport
-                                .buttonStyle(.glass)
-                        }
-                    }
-                    .controlSize(.small)
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .bottomBar) {
-                if isEditing {
-                    Button(L10n.delete, role: .destructive) {
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Spacer()
+
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
                         isPresentingDeleteConfirmation = true
                     }
                     .backport
                     .buttonStyle(.glassProminent)
                     .disabled(selectedTags.isEmpty)
                 }
-            }
-        }
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.refreshing) || viewModel.background.is(.updating),
-            isHidden: isEditing || hasTags
-        ) {
-            Button(L10n.add, systemImage: "plus") {
-                router.route(to: .userAddAccessTag(viewModel: viewModel))
-            }
+            } else if !hasTags {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu(L10n.options, systemImage: "ellipsis") {
+                        Button(L10n.add, systemImage: "plus") {
+                            router.route(to: .userAddAccessTag(viewModel: viewModel))
+                        }
 
-            Button(L10n.edit, systemImage: "checkmark.circle") {
-                isEditing = true
+                        Button(L10n.edit, systemImage: "checkmark.circle") {
+                            editMode = .active
+                        }
+                    }
+                    .tint(.primary)
+                }
             }
         }
+        .environment(\.editMode, $editMode)
+        .isLoading(viewModel.background.is(.refreshing) || viewModel.background.is(.updating))
         .confirmationDialog(
             L10n.delete,
             isPresented: $isPresentingDeleteConfirmation,
@@ -188,27 +191,6 @@ struct EditServerUserAccessTagsView: View {
     }
 
     @ContentBuilder
-    private var navigationBarSelectView: some View {
-        let isAllSelected = selectedTags.count == blockedTags.count + allowedTags.count
-
-        Button(isAllSelected ? L10n.removeAll : L10n.selectAll) {
-            selectedTags = isAllSelected ? [] : Set(blockedTags + allowedTags)
-        }
-        .foregroundStyle(.primary, .secondary)
-        .if(true) { view in
-            if #available(iOS 26.0, *) {
-                view
-            } else {
-                view
-                    .backport
-                    .buttonStyle(.glass)
-            }
-        }
-        .controlSize(.small)
-        .enabled(isEditing)
-    }
-
-    @ContentBuilder
     private var deleteSelectedConfirmationActions: some View {
         Button(L10n.cancel, role: .cancel) {}
 
@@ -229,7 +211,7 @@ struct EditServerUserAccessTagsView: View {
 
             viewModel.updatePolicy(tempPolicy)
             selectedTags.removeAll()
-            isEditing = false
+            editMode = .inactive
         }
     }
 }

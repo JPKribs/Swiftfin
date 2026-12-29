@@ -11,6 +11,9 @@ import SwiftUI
 
 struct ItemImageDetailView: View {
 
+    @State
+    private var isPresentingDeleteConfirmation = false
+
     @Router
     private var router
 
@@ -70,36 +73,33 @@ struct ItemImageDetailView: View {
                     }
                 }
             }
-
-            StateAdapter(initialValue: false) { isPresented in
-                Section {
-                    Button(L10n.delete, role: .destructive) {
-                        isPresented.wrappedValue = true
-                    }
-                    .disabled(viewModel.background.is(.deleting))
-                }
-                .confirmationDialog(
-                    L10n.delete,
-                    isPresented: isPresented,
-                    titleVisibility: .visible
-                ) {
-                    Button(L10n.delete, role: .destructive) {
-                        viewModel.deleteImage(imageInfo)
-                    }
-                } message: {
-                    Text(L10n.deleteItemConfirmation)
-                }
-            }
         }
         .toolbarTitleDisplayMode(.inline)
         .navigationTitle(L10n.image)
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.deleting) {
-                ProgressView()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                    isPresentingDeleteConfirmation = true
+                }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(viewModel.background.is(.deleting))
             }
+        }
+        .isLoading(viewModel.background.is(.deleting))
+        .confirmationDialog(
+            L10n.delete,
+            isPresented: $isPresentingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.delete, role: .destructive) {
+                viewModel.deleteImage(imageInfo)
+            }
+        } message: {
+            Text(L10n.deleteItemConfirmation)
         }
         .onReceive(viewModel.events) { event in
             if case .deleted = event {

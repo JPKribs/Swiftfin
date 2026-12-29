@@ -131,7 +131,7 @@ private struct PlatformForm<Content: View, Toolbar: View, Image: View>: Presenta
             .ifLet(title) { $0.navigationTitle($1) }
             .if(Toolbar.self != EmptyView.self) { view in
                 view.toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
                         toolbar
                     }
                 }

@@ -129,11 +129,7 @@ struct QuickConnectAuthorizeView: View {
                 UIDevice.feedback(.error)
             }
         }
-        .topBarTrailing {
-            if viewModel.state == .authorizing {
-                ProgressView()
-            }
-        }
+        .isLoading(viewModel.state == .authorizing)
         .alert(
             L10n.quickConnect,
             isPresented: $isPresentingSuccess

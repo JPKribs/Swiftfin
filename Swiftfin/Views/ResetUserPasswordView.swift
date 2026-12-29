@@ -130,45 +130,37 @@ struct ResetUserPasswordView: View {
                 UIDevice.feedback(.error)
             }
         }
-        .topBarTrailing {
+        .toolbar {
             if viewModel.state == .resetting {
-                ProgressView()
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, role: .cancel) {
+                        viewModel.cancel()
 
-                Button(L10n.cancel, role: .cancel) {
-                    viewModel.cancel()
-
-                    if requiresCurrentPassword {
-                        focusedField = .currentPassword
-                    } else {
-                        focusedField = .newPassword
+                        if requiresCurrentPassword {
+                            focusedField = .currentPassword
+                        } else {
+                            focusedField = .newPassword
+                        }
                     }
+                    .tint(.primary)
                 }
-                .foregroundStyle(.primary, .secondary)
-                .backport
-                .buttonStyle(.glass)
-                .controlSize(.small)
             } else {
-                let saveAction: () -> Void = {
-                    focusedField = nil
-                    viewModel.reset(current: currentPassword, new: confirmNewPassword)
-                }
-
-                if #available(iOS 26, *) {
+                ToolbarItem(placement: .confirmationAction) {
                     Button(
                         L10n.save,
-                        role: .confirm,
-                        action: saveAction
-                    )
-                    .enabled(isValid)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                        .enabled(isValid)
+                        systemImage: "checkmark",
+                        role: Backport.confirm
+                    ) {
+                        focusedField = nil
+                        viewModel.reset(current: currentPassword, new: confirmNewPassword)
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(!isValid)
                 }
             }
         }
+        .isLoading(viewModel.state == .resetting)
         .alert(
             L10n.success,
             isPresented: $isPresentingSuccess

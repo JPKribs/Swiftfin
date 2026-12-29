@@ -43,8 +43,11 @@ struct MediaStreamInfoView: View {
         // tvOS shares this view with another so this title updates with focus and overrides that title
         .navigationTitle(mediaStream.titleText ?? Text(L10n.media))
         .toolbarTitleDisplayMode(.inline)
-        .topBarTrailing {
-            mediaStream.shareLink
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                mediaStream.shareLink
+                    .tint(.primary)
+            }
         }
         #endif
     }

@@ -65,27 +65,17 @@ struct IdentifyItemResultView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            }
-
-            let saveAction: () -> Void = {
-                viewModel.update(result)
-            }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    viewModel.update(result)
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(viewModel.background.is(.updating))
             }
-            .disabled(viewModel.background.is(.updating))
         }
+        .isLoading(viewModel.background.is(.updating))
         .onReceive(viewModel.events) { event in
             if case .updated = event {
                 UIDevice.feedback(.success)

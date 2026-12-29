@@ -63,12 +63,17 @@ struct ItemImagesView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.updating) || viewModel.background.is(.deleting),
-            isHidden: selectedImages.isEmpty
-        ) {
-            addImageMenu
+        .toolbar {
+            if selectedImages.isNotEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu(L10n.options, systemImage: "ellipsis") {
+                        addImageMenu
+                    }
+                    .tint(.primary)
+                }
+            }
         }
+        .isLoading(viewModel.background.is(.updating) || viewModel.background.is(.deleting))
         .fileImporter(
             isPresented: $isFilePickerPresented,
             allowedContentTypes: [.png, .jpeg, .heic],

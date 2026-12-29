@@ -51,13 +51,15 @@ struct ItemRefreshView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
+        .isLoading(viewModel.background.is(.updating))
         .errorAlert(viewModel.events)
         #if os(iOS)
-        .topBarTrailing {
-            Button(L10n.run, action: onRun)
-                .backport
-                .buttonStyle(.glassProminent)
-                .controlSize(.small)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.run, action: onRun)
+                    .backport
+                    .buttonStyle(.glassProminent)
+            }
         }
         #endif
     }

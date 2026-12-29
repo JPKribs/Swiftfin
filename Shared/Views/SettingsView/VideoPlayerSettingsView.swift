@@ -119,14 +119,11 @@ struct VideoPlayerSettingsView: View {
             audioSettings
 
             subtitleSettings
-        } toolbar: {
-            if viewModel.background.is(.updating) || viewModel.background.is(.refreshing) {
-                ProgressView()
-            }
         }
         .onFirstAppear {
             viewModel.refresh()
         }
+        .isLoading(viewModel.background.is(.updating) || viewModel.background.is(.refreshing))
     }
 
     // MARK: - Playback Settings

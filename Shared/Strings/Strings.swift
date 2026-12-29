@@ -578,6 +578,8 @@ internal enum L10n {
   internal static let deliveryMethod = L10n.tr("Localizable", "deliveryMethod", fallback: "Delivery Method")
   /// Descending
   internal static let descending = L10n.tr("Localizable", "descending", fallback: "Descending")
+  /// Deselect all
+  internal static let deselectAll = L10n.tr("Localizable", "deselectAll", fallback: "Deselect all")
   /// Details
   internal static let details = L10n.tr("Localizable", "details", fallback: "Details")
   /// Device
@@ -922,6 +924,8 @@ internal enum L10n {
   internal static let invalidWifiName = L10n.tr("Localizable", "invalidWifiName", fallback: "Invalid Wi-Fi name")
   /// ISO type
   internal static let isoType = L10n.tr("Localizable", "isoType", fallback: "ISO type")
+  /// Item
+  internal static let item = L10n.tr("Localizable", "item", fallback: "Item")
   /// Item already exists
   internal static let itemAlreadyExists = L10n.tr("Localizable", "itemAlreadyExists", fallback: "Item already exists")
   /// %1$@ at %2$@
@@ -1572,8 +1576,6 @@ internal enum L10n {
   internal static let remoteConnections = L10n.tr("Localizable", "remoteConnections", fallback: "Remote connections")
   /// Remote control
   internal static let remoteControl = L10n.tr("Localizable", "remoteControl", fallback: "Remote control")
-  /// Remove all
-  internal static let removeAll = L10n.tr("Localizable", "removeAll", fallback: "Remove all")
   /// Remove from favorites
   internal static let removeFromFavorites = L10n.tr("Localizable", "removeFromFavorites", fallback: "Remove from favorites")
   /// Remux

@@ -83,31 +83,28 @@ struct ServerLogsView: View {
         .onChange(of: filter) {
             viewModel.refresh(filter: filter)
         }
-        .topBarTrailing {
-            let systemImage = if #available(iOS 26, *) {
-                "line.3.horizontal.decrease"
-            } else {
-                "line.3.horizontal.decrease.circle"
-            }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu(
+                    L10n.filters,
+                    systemImage: "line.3.horizontal.decrease"
+                ) {
+                    Picker(selection: $filter) {
+                        Label(L10n.all, systemImage: "line.3.horizontal")
+                            .tag(nil as ServerLogType?)
 
-            Menu(
-                L10n.filters,
-                systemImage: systemImage
-            ) {
-                Picker(selection: $filter) {
-                    Label(L10n.all, systemImage: "line.3.horizontal")
-                        .tag(nil as ServerLogType?)
-
-                    ForEach(ServerLogType.allCases) { type in
-                        Label(type)
-                            .tag(type as ServerLogType?)
+                        ForEach(ServerLogType.allCases) { type in
+                            Label(type)
+                                .tag(type as ServerLogType?)
+                        }
+                    } label: {
+                        Text(L10n.logs)
+                        filter?.displayText ?? Text(L10n.all)
+                        Image(systemName: filter?.systemImage ?? "line.3.horizontal")
                     }
-                } label: {
-                    Text(L10n.logs)
-                    filter?.displayText ?? Text(L10n.all)
-                    Image(systemName: filter?.systemImage ?? "line.3.horizontal")
+                    .pickerStyle(.menu)
                 }
-                .pickerStyle(.menu)
+                .tint(.primary)
             }
         }
     }

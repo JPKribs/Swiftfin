@@ -103,25 +103,23 @@ struct LocalUserSecurityView: View {
             if let user = viewModel.userSession?.user {
                 let isChangingPIN = signInPolicy == .requirePin && signInPolicy == user.accessPolicy
 
-                let saveAction: () -> Void = {
-                    Task { @MainActor in
-                        await performSaveSecurityPolicy()
+                if isChangingPIN {
+                    Button(L10n.changePin) {
+                        Task { @MainActor in
+                            await performSaveSecurityPolicy()
+                        }
                     }
-                }
-
-                Group {
-                    #if os(iOS)
-                    if #available(iOS 26, *), !isChangingPIN {
-                        Button(L10n.save, role: .confirm, action: saveAction)
-                    } else {
-                        Button(isChangingPIN ? L10n.changePin : L10n.save, action: saveAction)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
+                    .backport
+                    .buttonStyle(.glassProminent)
+                } else {
+                    Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                        Task { @MainActor in
+                            await performSaveSecurityPolicy()
+                        }
                     }
-                    #else
-                    Button(isChangingPIN ? L10n.changePin : L10n.save, action: saveAction)
-                    #endif
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .labelStyle(.iconOnly)
                 }
             }
         }

@@ -17,6 +17,9 @@ struct PluginDetailsView: View {
 
     let viewModel: PluginDetailsViewModel
 
+    @State
+    private var isPresentingUninstallConfirmation = false
+
     @ContentBuilder
     var body: some View {
         List {
@@ -109,30 +112,6 @@ struct PluginDetailsView: View {
                     }
                 }
             }
-
-            if viewModel.plugin.isInstalled, viewModel.plugin.canUninstall == true {
-                Section {
-                    StateAdapter(initialValue: false) { isPresentingConfirmation in
-                        Button(L10n.uninstall, role: .destructive) {
-                            isPresentingConfirmation.wrappedValue = true
-                        }
-                        .disabled(viewModel.background.is(.updating))
-                        .confirmationDialog(
-                            L10n.uninstall,
-                            isPresented: isPresentingConfirmation,
-                            titleVisibility: .visible
-                        ) {
-                            Button(L10n.uninstall, role: .destructive) {
-                                viewModel.uninstall()
-                            }
-
-                            Button(L10n.cancel, role: .cancel) {}
-                        } message: {
-                            Text(L10n.uninstallPluginWarning)
-                        }
-                    }
-                }
-            }
         }
         .animation(.linear(duration: 0.1), value: viewModel.package)
         .navigationTitle(viewModel.plugin.displayText)
@@ -140,21 +119,41 @@ struct PluginDetailsView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            }
-
+        .toolbar {
             if !viewModel.plugin.isInstalled {
-                Button(L10n.install) {
-                    viewModel.install()
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.install) {
+                        viewModel.install()
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(viewModel.background.is(.updating))
                 }
-                .backport
-                .buttonStyle(.glassProminent)
-                .controlSize(.small)
-                .disabled(viewModel.background.is(.updating))
+            } else if viewModel.plugin.canUninstall == true {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.uninstall, systemImage: "trash", role: .destructive) {
+                        isPresentingUninstallConfirmation = true
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(viewModel.background.is(.updating))
+                }
             }
         }
+        .confirmationDialog(
+            L10n.uninstall,
+            isPresented: $isPresentingUninstallConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.uninstall, role: .destructive) {
+                viewModel.uninstall()
+            }
+
+            Button(L10n.cancel, role: .cancel) {}
+        } message: {
+            Text(L10n.uninstallPluginWarning)
+        }
+        .isLoading(viewModel.background.is(.updating))
         .errorAlert(viewModel.events)
     }
 }

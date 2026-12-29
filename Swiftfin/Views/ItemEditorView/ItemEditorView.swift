@@ -31,6 +31,7 @@ struct ItemEditorView: View {
         }
         .navigationTitle(L10n.metadata)
         .toolbarTitleDisplayMode(.inline)
+        .isLoading(viewModel.background.is(.updating))
         .navigationBarCloseButton {
             router.dismiss()
         }

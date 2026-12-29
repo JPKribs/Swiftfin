@@ -91,47 +91,38 @@ struct AddServerUserAccessTagsView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.refreshing) ||
-                viewModel.background.is(.updating) ||
-                tagViewModel.background.states.contains(.searching) {
-                ProgressView()
-            }
-
+        .toolbar {
             if viewModel.background.states.contains(.updating) {
-                Button(L10n.cancel, role: .cancel) {
-                    viewModel.cancel()
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, role: .cancel) {
+                        viewModel.cancel()
+                    }
+                    .tint(.primary)
                 }
-                .foregroundStyle(.primary, .secondary)
-                .backport
-                .buttonStyle(.glass)
-                .controlSize(.small)
             } else {
-                let saveAction: () -> Void = {
-                    if access {
-                        tempPolicy.allowedTags = tempPolicy.allowedTags
-                            .appendedOrInit(input.name)
-                    } else {
-                        tempPolicy.blockedTags = tempPolicy.blockedTags
-                            .appendedOrInit(input.name)
-                    }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                        if access {
+                            tempPolicy.allowedTags = tempPolicy.allowedTags
+                                .appendedOrInit(input.name)
+                        } else {
+                            tempPolicy.blockedTags = tempPolicy.blockedTags
+                                .appendedOrInit(input.name)
+                        }
 
-                    viewModel.updatePolicy(tempPolicy)
-                }
-
-                Group {
-                    if #available(iOS 26, *) {
-                        Button(L10n.save, role: .confirm, action: saveAction)
-                    } else {
-                        Button(L10n.save, action: saveAction)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
+                        viewModel.updatePolicy(tempPolicy)
                     }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(!isValid)
                 }
-                .enabled(isValid)
             }
         }
+        .isLoading(
+            viewModel.background.is(.refreshing) ||
+                viewModel.background.is(.updating) ||
+                tagViewModel.background.states.contains(.searching)
+        )
         .onChange(of: input.name) {
             tagViewModel.search(input.name)
         }

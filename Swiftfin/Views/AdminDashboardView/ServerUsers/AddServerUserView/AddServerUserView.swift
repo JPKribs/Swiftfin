@@ -113,38 +113,26 @@ struct AddServerUserView: View {
                 break
             }
         }
-        .topBarTrailing {
+        .toolbar {
             if viewModel.state == .addingUser {
-                ProgressView()
-
-                Button(L10n.cancel, role: .cancel) {
-                    viewModel.cancel()
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, role: .cancel) {
+                        viewModel.cancel()
+                    }
+                    .tint(.primary)
                 }
-                .foregroundStyle(.primary, .secondary)
-                .backport
-                .buttonStyle(.glass)
-                .controlSize(.small)
             } else {
-                let saveAction: () -> Void = {
-                    viewModel.add(username: username, password: password)
-                }
-
-                if #available(iOS 26, *) {
-                    Button(
-                        L10n.save,
-                        role: .confirm,
-                        action: saveAction
-                    )
-                    .enabled(isValid)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                        .enabled(isValid)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                        viewModel.add(username: username, password: password)
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(!isValid)
                 }
             }
         }
+        .isLoading(viewModel.state == .addingUser)
         .errorAlert(viewModel.events) {
             focusedfield = .username
         }

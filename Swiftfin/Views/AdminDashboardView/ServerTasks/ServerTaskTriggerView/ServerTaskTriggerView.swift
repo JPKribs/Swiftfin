@@ -130,25 +130,19 @@ struct ServerTaskTriggerView: View {
                     router.dismiss()
                 }
             }
-            .topBarTrailing {
-                let saveAction: () -> Void = {
-                    UIDevice.impact(.light)
-                    viewModel.addTrigger(taskTriggerInfo)
-                    router.dismiss()
-                }
-
-                Group {
-                    if #available(iOS 26, *) {
-                        Button(L10n.save, role: .confirm, action: saveAction)
-                    } else {
-                        Button(L10n.save, action: saveAction)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                        UIDevice.impact(.light)
+                        viewModel.addTrigger(taskTriggerInfo)
+                        router.dismiss()
                     }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(isDuplicate)
                 }
-                .disabled(isDuplicate)
             }
+            .isLoading(viewModel.background.is(.updating))
             .alert(L10n.unsavedChangesMessage, isPresented: $isPresentingNotSaved) {
                 Button(L10n.close, role: .destructive) {
                     router.dismiss()

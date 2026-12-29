@@ -72,21 +72,18 @@ struct APIKeysView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            }
-
+        .toolbar {
             if viewModel.apiKeys.isNotEmpty {
-                Button(L10n.add) {
-                    showCreateAPIAlert = true
-                    UIDevice.impact(.light)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.add, systemImage: "plus") {
+                        showCreateAPIAlert = true
+                        UIDevice.impact(.light)
+                    }
+                    .tint(.primary)
                 }
-                .backport
-                .buttonStyle(.glassProminent)
-                .controlSize(.small)
             }
         }
+        .isLoading(viewModel.background.is(.updating))
         .alert(
             L10n.createAPIKeyCapitalized,
             isPresented: $showCreateAPIAlert

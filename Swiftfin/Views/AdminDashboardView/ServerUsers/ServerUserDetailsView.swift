@@ -129,11 +129,7 @@ struct ServerUserDetailsView: View {
         }
         .toolbarTitleDisplayMode(.inline)
         .navigationTitle(L10n.user)
-        .topBarTrailing {
-            if viewModel.background.is(.updating) || viewModel.background.is(.refreshing) {
-                ProgressView()
-            }
-        }
+        .isLoading(viewModel.background.is(.updating) || viewModel.background.is(.refreshing))
         .onFirstAppear {
             viewModel.refresh()
         }

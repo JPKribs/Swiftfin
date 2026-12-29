@@ -51,12 +51,8 @@ struct SplitLoginWindowView<Leading: View, Trailing: View>: View {
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 100)
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                if isLoading {
-                    ProgressView()
-                }
-            }
         }
+        .isLoading(isLoading)
         .background {
             if let backgroundImageSource {
                 ZStack {

@@ -56,10 +56,13 @@ struct JellyfinWebView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
+        .toolbar {
             if let url {
-                Button(L10n.openInSafari, systemImage: "safari") {
-                    UIApplication.shared.open(url)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.openInSafari, systemImage: "safari") {
+                        UIApplication.shared.open(url)
+                    }
+                    .tint(.primary)
                 }
             }
         }

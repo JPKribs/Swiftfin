@@ -167,11 +167,11 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
         .onSceneWillEnterForeground {
             viewModel.refreshIfPendingChanges()
         }
-        .topBarTrailing {
+        .isLoading {
             if #unavailable(iOS 26.0) {
-                if viewModel.background.is(.refreshing) {
-                    ProgressView()
-                }
+                viewModel.background.is(.refreshing)
+            } else {
+                false
             }
         }
         .environmentObject(focusCoordinator)

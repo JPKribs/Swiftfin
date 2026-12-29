@@ -80,6 +80,7 @@ struct ServerActivityDetailsView: View {
                 .localizedCapitalized
         )
         .toolbarTitleDisplayMode(.inline)
+        .isLoading(viewModel.background.is(.refreshing))
         .onFirstAppear {
             viewModel.refresh()
         }

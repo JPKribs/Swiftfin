@@ -54,9 +54,13 @@ struct EPGView: View {
             }
         }
         #if os(iOS)
-        .topBarTrailing {
-            EPGDateMenu(viewModel: viewModel)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EPGDateMenu(viewModel: viewModel)
+                    .tint(.primary)
+            }
         }
+        .isLoading(viewModel.background.is(.gettingNextPage))
         .navigationTitle(L10n.guide)
         .toolbarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)

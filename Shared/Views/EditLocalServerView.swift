@@ -69,13 +69,14 @@ struct EditLocalServerView: View {
                     .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
                 }
             }
-
+        } toolbar: {
             if isDeletePresented {
-                Section {
-                    Button(L10n.delete, role: .destructive) {
-                        isPresentingConfirmDeletion = true
-                    }
+                Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                    isPresentingConfirmDeletion = true
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .labelStyle(.iconOnly)
             }
         }
         .alert(L10n.deleteServer, isPresented: $isPresentingConfirmDeletion) {

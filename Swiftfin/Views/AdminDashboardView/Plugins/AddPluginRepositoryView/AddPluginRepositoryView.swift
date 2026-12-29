@@ -103,35 +103,30 @@ struct AddPluginRepositoryView: View {
                 router.dismiss()
             }
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            }
-
-            let saveAction: () -> Void = {
-                UIDevice.impact(.light)
-                viewModel.add(
-                    RepositoryInfo(
-                        isEnabled: true,
-                        name: trimmedName,
-                        url: trimmedURL
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    UIDevice.impact(.light)
+                    viewModel.add(
+                        RepositoryInfo(
+                            isEnabled: true,
+                            name: trimmedName,
+                            url: trimmedURL
+                        )
                     )
+                }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(
+                    trimmedName.isEmpty ||
+                        isDuplicateName ||
+                        repositoryURL == nil ||
+                        isDuplicateURL ||
+                        viewModel.background.is(.updating)
                 )
             }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                }
-            }
-            .enabled(trimmedName.isNotEmpty && !isDuplicateName && repositoryURL != nil && !isDuplicateURL)
-            .disabled(viewModel.background.is(.updating))
         }
+        .isLoading(viewModel.background.is(.updating))
         .errorAlert(viewModel.events)
     }
 }

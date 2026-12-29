@@ -33,28 +33,18 @@ struct EditMetadataView: View {
         contentView
             .navigationTitle(L10n.metadata)
             .toolbarTitleDisplayMode(.inline)
-            .topBarTrailing {
-                if viewModel.background.states.contains(.updating) {
-                    ProgressView()
-                }
-
-                let saveAction: () -> Void = {
-                    viewModel.item = tempItem
-                    viewModel.update(tempItem)
-                }
-
-                Group {
-                    if #available(iOS 26, *) {
-                        Button(L10n.save, role: .confirm, action: saveAction)
-                    } else {
-                        Button(L10n.save, action: saveAction)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                        viewModel.item = tempItem
+                        viewModel.update(tempItem)
                     }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(viewModel.item == tempItem || viewModel.background.is(.updating))
                 }
-                .disabled(viewModel.item == tempItem)
             }
+            .isLoading(viewModel.background.states.contains(.updating))
             .navigationBarCloseButton {
                 router.dismiss()
             }

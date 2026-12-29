@@ -191,16 +191,21 @@ struct ItemView: View {
                 }
             }
         }
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.refreshing),
-            isHidden: overflow.isEmpty && menu.isEmpty
-        ) {
-            ItemActionButtons.MenuContent(
-                provider: provider,
-                buttons: overflow,
-                menuButtons: menu
-            )
+        .toolbar {
+            if overflow.isNotEmpty || menu.isNotEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu(L10n.options, systemImage: "ellipsis") {
+                        ItemActionButtons.MenuContent(
+                            provider: provider,
+                            buttons: overflow,
+                            menuButtons: menu
+                        )
+                    }
+                    .tint(.primary)
+                }
+            }
         }
+        .isLoading(viewModel.background.is(.refreshing) || deleteViewModel.background.is(.updating))
         #endif
     }
 }

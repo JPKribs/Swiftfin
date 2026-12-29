@@ -90,11 +90,7 @@ struct IdentifyItemView: View {
         .onFirstAppear {
             isTitleFocused = true
         }
-        .topBarTrailing {
-            if viewModel.background.is(.searching) {
-                ProgressView()
-            }
-        }
+        .isLoading(viewModel.background.is(.searching))
         .onReceive(viewModel.events) { event in
             if case .updated = event {
                 router.dismiss()

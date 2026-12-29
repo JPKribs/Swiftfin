@@ -11,9 +11,6 @@ import SwiftUI
 
 struct PhotoCropView: View {
 
-    @AppTheme
-    private var theme
-
     @StateObject
     private var coordinator: _PhotoCropView.Coordinator = .init()
 
@@ -44,15 +41,19 @@ struct PhotoCropView: View {
             onCropFailed: {}
         )
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button(L10n.rotate, systemImage: "rotate.right") {
-                    coordinator.rotate()
-                }
-                .foregroundStyle(theme.accentColor)
-            }
-
             // TODO: make a style for crop labels
             if showsRatioPresets {
+                ToolbarItem(placement: .bottomBar) {
+                    Button(L10n.rotate, systemImage: "rotate.right") {
+                        coordinator.rotate()
+                    }
+                    .tint(.primary)
+                }
+
+                if #available(iOS 26, *) {
+                    ToolbarSpacer(.fixed, placement: .bottomBar)
+                }
+
                 ToolbarItem(placement: .bottomBar) {
                     HStack(spacing: 8) {
                         ForEach(AspectRatios.allCases, id: \.self) { preset in
@@ -71,37 +72,36 @@ struct PhotoCropView: View {
             }
         }
         .navigationBarCloseButton(onCancel)
-        .topBarTrailing {
-            if isSaving {
-                ProgressView()
+        .toolbar {
+            if !showsRatioPresets {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.rotate, systemImage: "rotate.right") {
+                        coordinator.rotate()
+                    }
+                    .tint(.primary)
+                }
             }
 
             if coordinator.hasChanges {
-                Button(L10n.reset, role: .destructive) {
-                    coordinator.reset()
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.reset) {
+                        coordinator.reset()
+                    }
+                    .tint(.primary)
+                    .disabled(isSaving)
+                }
+            }
+
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    coordinator.crop()
                 }
                 .backport
                 .buttonStyle(.glassProminent)
-                .controlSize(.small)
                 .disabled(isSaving)
             }
-
-            let saveAction: () -> Void = {
-                coordinator.crop()
-            }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                }
-            }
-            .disabled(isSaving)
         }
+        .isLoading(isSaving)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarBackground(.visible, for: .bottomBar)
     }

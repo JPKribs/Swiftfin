@@ -58,9 +58,15 @@ struct RemoteImageSearchView: View {
         .toolbarTitleDisplayMode(.inline)
         .navigationTitle(imageType.displayTitle.localizedCapitalized)
         .navigationBarBackButtonHidden(viewModel.background.is(.updating))
-        .navigationBarMenuButton(isLoading: viewModel.background.is(.updating)) {
-            ImageProvidersMenuContent(viewModel: remoteImageInfoViewModel)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu(L10n.options, systemImage: "ellipsis") {
+                    ImageProvidersMenuContent(viewModel: remoteImageInfoViewModel)
+                }
+                .tint(.primary)
+            }
         }
+        .isLoading(viewModel.background.is(.updating))
         .navigationBarCloseButton {
             router.dismiss()
         }

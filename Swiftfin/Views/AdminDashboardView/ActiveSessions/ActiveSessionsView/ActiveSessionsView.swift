@@ -139,38 +139,32 @@ struct ActiveSessionsView: View {
             viewModel.observeSessions()
             viewModel.refresh()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.refreshing) {
-                ProgressView()
-            }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu(
+                    L10n.filters,
+                    systemImage: "line.3.horizontal.decrease"
+                ) {
+                    Section {
+                        LibraryStyleSection(
+                            libraryStyle: $libraryStyle,
+                            options: SessionViewModel.supportedLibraryStyleOptions,
+                            canAdjustListColumns: viewLayout.canAdjustLibraryListColumns
+                        )
+                    }
 
-            let systemImage = if #available(iOS 26, *) {
-                "line.3.horizontal.decrease"
-            } else {
-                "line.3.horizontal.decrease.circle"
-            }
-
-            Menu(
-                L10n.filters,
-                systemImage: systemImage
-            ) {
-                Section {
-                    LibraryStyleSection(
-                        libraryStyle: $libraryStyle,
-                        options: SessionViewModel.supportedLibraryStyleOptions,
-                        canAdjustListColumns: viewLayout.canAdjustLibraryListColumns
-                    )
+                    Section(L10n.filters) {
+                        activeWithinFilterButton
+                        showInactiveSessionsButton
+                    }
                 }
-
-                Section(L10n.filters) {
-                    activeWithinFilterButton
-                    showInactiveSessionsButton
-                }
+                .tint(.primary)
+                .menuStyle(.button)
+                .buttonStyle(.isPressed { isPressed in
+                    viewModel.environment.isPaused = isPressed
+                })
             }
-            .menuStyle(.button)
-            .buttonStyle(.isPressed { isPressed in
-                viewModel.environment.isPaused = isPressed
-            })
         }
+        .isLoading(viewModel.background.is(.refreshing))
     }
 }

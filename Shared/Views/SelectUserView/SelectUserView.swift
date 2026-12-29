@@ -314,6 +314,7 @@ struct SelectUserView: View {
         .animation(.linear(duration: 0.1), value: selectedServer)
         .withViewContext(.isOverComplexContent)
         .isEditing(isEditing)
+        .isLoading(viewModel.background.is(.refreshing))
         .onFirstAppear {
             viewModel.getServers()
         }
@@ -328,51 +329,50 @@ struct SelectUserView: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Image(.jellyfinBlobBlue)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: viewLayout.value(standard: 30, large: 100))
+                if isEditing {
+                    Text(selectedUsers.count.formatted(.itemCount))
+                        .font(.headline)
+                } else {
+                    Image(.jellyfinBlobBlue)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: viewLayout.value(standard: 30, large: 100))
+                }
             }
-
-            #if os(iOS)
+        }
+        #if os(iOS)
+        .toolbar {
             if viewLayout.isCompact {
-                ToolbarItem(placement: .topBarLeading) {
-                    if isEditing {
+                if isEditing {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button(
-                            areAllUsersSelected ? L10n.removeAll : L10n.selectAll,
+                            (areAllUsersSelected ? L10n.deselectAll : L10n.selectAll).localizedCapitalized,
                             action: toggleAllUsersSelected
                         )
-                        .foregroundStyle(.primary, .secondary)
-                        .if(true) { view in
-                            if #available(iOS 26.0, *) {
-                                view
-                            } else {
-                                view
-                                    .backport
-                                    .buttonStyle(.glass)
-                            }
-                        }
-                        .controlSize(.small)
+                        .tint(.primary)
                     }
-                }
 
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    if isEditing {
-                        Button(L10n.cancel, role: .cancel) {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
                             isEditing = false
                         }
-                        .foregroundStyle(.primary, .secondary)
-                        .if(true) { view in
-                            if #available(iOS 26.0, *) {
-                                view
-                            } else {
-                                view
-                                    .backport
-                                    .buttonStyle(.glass)
-                            }
+                        .tint(.primary)
+                        .labelStyle(.iconOnly)
+                    }
+
+                    ToolbarItemGroup(placement: UIDevice.isTV ? .topBarTrailing : .bottomBar) {
+                        Spacer()
+
+                        Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                            isPresentingConfirmDeleteUsers = true
                         }
-                        .controlSize(.small)
-                    } else {
+                        .backport
+                        .buttonStyle(.glassProminent)
+                        .labelStyle(.iconOnly)
+                        .disabled(selectedUsers.isEmpty)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Menu(
                             L10n.advanced,
                             systemImage: "gearshape.fill"
@@ -382,25 +382,13 @@ struct SelectUserView: View {
                                 isEditing: $isEditing
                             )
                         }
-                        .backport
-                        .buttonStyle(.glass)
-                        .controlSize(.small)
-                    }
-                }
-
-                ToolbarItem(placement: .bottomBar) {
-                    if isEditing {
-                        Button(L10n.delete, role: .destructive) {
-                            isPresentingConfirmDeleteUsers = true
-                        }
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .disabled(selectedUsers.isEmpty)
+                        .tint(.primary)
+                        .labelStyle(.iconOnly)
                     }
                 }
             }
-            #endif
         }
+        #endif
         .background {
             splashScreenBackground
         }

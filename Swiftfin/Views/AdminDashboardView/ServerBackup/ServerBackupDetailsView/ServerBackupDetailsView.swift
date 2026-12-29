@@ -57,31 +57,29 @@ struct ServerBackupDetailsView: View {
         }
         .navigationTitle(L10n.backup)
         .toolbarTitleDisplayMode(.inline)
-        .topBarTrailing {
-            if viewModel.background.is(.restoring) {
-                ProgressView()
-            }
-
-            Button(L10n.restore, role: .destructive) {
-                isPresentingConfirm = true
-            }
-            .backport
-            .buttonStyle(.glassProminent)
-            .controlSize(.small)
-            .disabled(viewModel.background.is(.restoring))
-            .confirmationDialog(
-                L10n.restoreBackup,
-                isPresented: $isPresentingConfirm,
-                titleVisibility: .visible
-            ) {
-                Button(L10n.restore, role: .destructive) {
-                    viewModel.restore(backup: backup)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.restore) {
+                    isPresentingConfirm = true
                 }
-
-                Button(L10n.cancel, role: .cancel) {}
-            } message: {
-                Text(L10n.restoreWarning)
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(viewModel.background.is(.restoring))
             }
+        }
+        .isLoading(viewModel.background.is(.restoring))
+        .confirmationDialog(
+            L10n.restoreBackup,
+            isPresented: $isPresentingConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.restore, role: .destructive) {
+                viewModel.restore(backup: backup)
+            }
+
+            Button(L10n.cancel, role: .cancel) {}
+        } message: {
+            Text(L10n.restoreWarning)
         }
         .onReceive(viewModel.events) { event in
             if case .restored = event {

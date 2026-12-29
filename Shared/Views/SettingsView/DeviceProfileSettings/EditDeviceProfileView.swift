@@ -52,36 +52,25 @@ extension CustomDeviceProfilesView {
                         router.dismiss()
                     }
                 }
-                .topBarTrailing {
-                    let saveAction: () -> Void = {
-                        if createProfile {
-                            customDeviceProfiles.append(profile)
-                        } else {
-                            source?.wrappedValue = profile
-                        }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                            if createProfile {
+                                customDeviceProfiles.append(profile)
+                            } else {
+                                source?.wrappedValue = profile
+                            }
 
-                        UIDevice.impact(.light)
-                        router.dismiss()
-                    }
-
-                    Group {
-                        #if os(iOS)
-                        if #available(iOS 26, *) {
-                            Button(L10n.save, role: .confirm, action: saveAction)
-                        } else {
-                            Button(L10n.save, action: saveAction)
-                                .backport
-                                .buttonStyle(.glassProminent)
-                                .controlSize(.small)
+                            UIDevice.impact(.light)
+                            router.dismiss()
                         }
-                        #else
-                        Button(L10n.save, action: saveAction)
-                        #endif
+                        .backport
+                        .buttonStyle(.glassProminent)
+                        .labelStyle(.iconOnly)
+                        .disabled(!isValid)
                     }
-                    .enabled(isValid)
                 }
                 #if os(iOS)
-                .navigationBarBackButtonHidden()
                 .navigationBarCloseButton {
                     isPresentingNotSaved = true
                 }

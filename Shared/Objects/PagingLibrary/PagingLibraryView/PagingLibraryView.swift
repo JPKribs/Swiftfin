@@ -293,11 +293,15 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
             }
         }
         #else
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.gettingNextPage) || viewModel.background.is(.gettingNextSearchPage)
-        ) {
-            menuContent
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu(L10n.options, systemImage: "ellipsis") {
+                    menuContent
+                }
+                .tint(.primary)
+            }
         }
+        .isLoading(viewModel.background.is(.gettingNextPage) || viewModel.background.is(.gettingNextSearchPage))
         #endif
     }
 }

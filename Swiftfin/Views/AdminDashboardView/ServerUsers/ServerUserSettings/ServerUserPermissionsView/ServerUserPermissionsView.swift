@@ -54,29 +54,19 @@ struct ServerUserPermissionsView: View {
         .refreshable {
             viewModel.refresh()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            }
-
-            let saveAction: () -> Void = {
-                if tempPolicy != viewModel.user.policy {
-                    viewModel.updatePolicy(tempPolicy)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    if tempPolicy != viewModel.user.policy {
+                        viewModel.updatePolicy(tempPolicy)
+                    }
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(viewModel.user.policy == tempPolicy || viewModel.background.is(.updating))
             }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                }
-            }
-            .disabled(viewModel.user.policy == tempPolicy)
         }
+        .isLoading(viewModel.background.is(.updating))
         .onReceive(viewModel.events) { event in
             if case .updated = event {
                 UIDevice.feedback(.success)

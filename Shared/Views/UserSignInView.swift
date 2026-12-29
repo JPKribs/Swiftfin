@@ -315,20 +315,21 @@ struct UserSignInView: View {
         .navigationBarCloseButton(disabled: viewModel.state == .signingIn) {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.state == .signingIn || viewModel.background.is(.gettingPublicData) {
-                ProgressView()
-            }
-
-            Button(L10n.security, systemImage: "gearshape.fill") {
-                router.route(
-                    to: .userSecurity(
-                        pinHint: $pinHint,
-                        accessPolicy: $accessPolicy
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(L10n.security, systemImage: "gearshape.fill") {
+                    router.route(
+                        to: .userSecurity(
+                            pinHint: $pinHint,
+                            accessPolicy: $accessPolicy
+                        )
                     )
-                )
+                }
+                .tint(.primary)
+                .labelStyle(.iconOnly)
             }
         }
+        .isLoading(viewModel.state == .signingIn || viewModel.background.is(.gettingPublicData))
         #else
         SplitLoginWindowView(
             isLoading: viewModel.state == .signingIn,

@@ -81,11 +81,9 @@ struct ItemSubtitleUploadView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            } else {
-                let saveAction: () -> Void = {
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
                     guard let selectedFile else { return }
 
                     viewModel.upload(
@@ -94,19 +92,11 @@ struct ItemSubtitleUploadView: View {
                         isHearingImpaired: isHearingImpaired
                     )
                 }
-
-                Group {
-                    if #available(iOS 26, *) {
-                        Button(L10n.save, role: .confirm, action: saveAction)
-                    } else {
-                        Button(L10n.save, action: saveAction)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
-                    }
-                }
-                .disabled(selectedFile == nil)
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(selectedFile == nil || viewModel.background.is(.updating))
             }
         }
+        .isLoading(viewModel.background.is(.updating))
     }
 }

@@ -118,6 +118,7 @@ struct LocalUserSettingsView: View {
                 .frame(maxWidth: 400)
             }
         }
+        .isLoading(imageViewModel.background.states.isNotEmpty)
         .errorAlert(imageViewModel.events)
     }
 }

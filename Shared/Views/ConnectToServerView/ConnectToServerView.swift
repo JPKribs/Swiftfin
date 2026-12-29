@@ -163,11 +163,7 @@ struct ConnectToServerView: View {
                 viewModel.cancel()
             }
             .onReceive(viewModel.events, perform: onEvent)
-            .topBarTrailing {
-                if viewModel.state == .connecting {
-                    ProgressView()
-                }
-            }
+            .isLoading(viewModel.state == .connecting)
             .sheet(item: $duplicateServer) { server in
                 DuplicateServerConnectionView(server: server) {
                     viewModel.addConnection(serverState: server)

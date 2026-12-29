@@ -76,26 +76,19 @@ struct ServerActivityFilterView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
+        .toolbar {
             let startOfDay = Calendar.current
                 .startOfDay(for: tempDate)
 
-            let saveAction: () -> Void = {
-                environment.wrappedValue.minDate = startOfDay
-                router.dismiss()
-            }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    environment.wrappedValue.minDate = startOfDay
+                    router.dismiss()
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(environment.wrappedValue.minDate != nil && startOfDay == environment.wrappedValue.minDate)
             }
-            .disabled(environment.wrappedValue.minDate != nil && startOfDay == environment.wrappedValue.minDate)
         }
     }
 }

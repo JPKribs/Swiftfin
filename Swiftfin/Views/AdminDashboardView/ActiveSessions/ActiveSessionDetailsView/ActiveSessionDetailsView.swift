@@ -197,29 +197,36 @@ struct ActiveSessionDetailsView: View {
         }
         .animation(.linear(duration: 0.2), value: viewModel.session)
         .navigationTitle(L10n.session)
-        .navigationBarMenuButton(isHidden: !hasPlaybackControls && !hasMessageControl) {
-            if hasMessageControl {
-                Button(L10n.message, systemImage: "message.fill") {
-                    // swiftlint:disable:next nested_l10n
-                    messageHeader = L10n.messageFrom(viewModel.userSession?.userData.name ?? L10n.server)
-                    messageText = ""
-                    isPresentingMessage = true
-                }
-            }
+        .toolbar {
+            if hasPlaybackControls || hasMessageControl {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu(L10n.options, systemImage: "ellipsis") {
+                        if hasMessageControl {
+                            Button(L10n.message, systemImage: "message.fill") {
+                                // swiftlint:disable:next nested_l10n
+                                messageHeader = L10n.messageFrom(viewModel.userSession?.userData.name ?? L10n.server)
+                                messageText = ""
+                                isPresentingMessage = true
+                            }
+                        }
 
-            if hasPlaybackControls {
-                Button(
-                    isPaused ? L10n.play : L10n.pause,
-                    systemImage: isPaused ? "play.fill" : "pause.fill"
-                ) {
-                    viewModel.sendPlaystateCommand(
-                        command: isPaused ? .unpause : .pause,
-                        seekPositionTicks: nil
-                    )
-                }
+                        if hasPlaybackControls {
+                            Button(
+                                isPaused ? L10n.play : L10n.pause,
+                                systemImage: isPaused ? "play.fill" : "pause.fill"
+                            ) {
+                                viewModel.sendPlaystateCommand(
+                                    command: isPaused ? .unpause : .pause,
+                                    seekPositionTicks: nil
+                                )
+                            }
 
-                Button(L10n.stop, systemImage: "stop.fill", role: .destructive) {
-                    isPresentingStopConfirmation = true
+                            Button(L10n.stop, systemImage: "stop.fill", role: .destructive) {
+                                isPresentingStopConfirmation = true
+                            }
+                        }
+                    }
+                    .tint(.primary)
                 }
             }
         }
@@ -252,6 +259,7 @@ struct ActiveSessionDetailsView: View {
             }
             .disabled(messageText.isEmpty)
         }
+        .isLoading(viewModel.background.is(.sending))
         .errorAlert(viewModel.events)
     }
 }

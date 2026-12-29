@@ -58,6 +58,7 @@ struct PhotoPickerModifier: ViewModifier {
                             },
                             onCancel: clearSelection
                         )
+                        .loadingIndicator()
                     }
                 }
             }

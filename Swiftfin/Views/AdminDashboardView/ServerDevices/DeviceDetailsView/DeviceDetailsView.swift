@@ -68,33 +68,24 @@ struct DeviceDetailsView: View {
                 UIDevice.feedback(.success)
             }
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            }
-            let saveAction: () -> Void = {
-                if let id = device.id {
-                    viewModel.update(
-                        id: id,
-                        options: .init(
-                            customName: temporaryCustomName
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    if let id = device.id {
+                        viewModel.update(
+                            id: id,
+                            options: .init(
+                                customName: temporaryCustomName
+                            )
                         )
-                    )
+                    }
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(temporaryCustomName == device.customName || viewModel.background.is(.updating))
             }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                }
-            }
-            .disabled(temporaryCustomName == device.customName)
         }
+        .isLoading(viewModel.background.is(.updating))
         .errorAlert(viewModel.events)
     }
 }

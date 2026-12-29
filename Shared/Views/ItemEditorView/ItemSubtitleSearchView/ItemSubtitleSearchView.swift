@@ -52,25 +52,18 @@ struct ItemSubtitleSearchView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.states.isNotEmpty {
-                ProgressView()
-            }
-
-            #if os(iOS)
-            if #available(iOS 26, *) {
-                Button(L10n.save, role: .confirm, action: save)
-                    .disabled(selectedSubtitles.isEmpty)
-            } else {
-                Button(L10n.save, action: save)
-                    .foregroundStyle(theme.accentColor.overlayColor, theme.accentColor)
-                    .disabled(selectedSubtitles.isEmpty)
+        #if os(iOS)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm, action: save)
                     .backport
                     .buttonStyle(.glassProminent)
-                    .controlSize(.small)
+                    .labelStyle(.iconOnly)
+                    .disabled(selectedSubtitles.isEmpty || viewModel.background.is(.updating))
             }
-            #endif
         }
+        #endif
+        .isLoading(viewModel.background.states.isNotEmpty)
     }
 
     @ContentBuilder

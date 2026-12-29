@@ -117,42 +117,31 @@ struct AddAccessScheduleView: View {
         .refreshable {
             viewModel.refresh()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.refreshing) {
-                ProgressView()
-            }
-
+        .toolbar {
             if viewModel.background.is(.updating) {
-                Button(L10n.cancel, role: .cancel) {
-                    viewModel.cancel()
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, role: .cancel) {
+                        viewModel.cancel()
+                    }
+                    .tint(.primary)
                 }
-                .foregroundStyle(.primary, .secondary)
-                .backport
-                .buttonStyle(.glass)
-                .controlSize(.small)
             } else {
-                let saveAction: () -> Void = {
-                    if let newSchedule {
-                        tempPolicy.accessSchedules = tempPolicy.accessSchedules
-                            .appendedOrInit(newSchedule)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                        if let newSchedule {
+                            tempPolicy.accessSchedules = tempPolicy.accessSchedules
+                                .appendedOrInit(newSchedule)
 
-                        viewModel.updatePolicy(tempPolicy)
+                            viewModel.updatePolicy(tempPolicy)
+                        }
                     }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .disabled(!isValidRange || isDuplicateSchedule)
                 }
-
-                Group {
-                    if #available(iOS 26, *) {
-                        Button(L10n.save, role: .confirm, action: saveAction)
-                    } else {
-                        Button(L10n.save, action: saveAction)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
-                    }
-                }
-                .disabled(!isValidRange || isDuplicateSchedule)
             }
         }
+        .isLoading(viewModel.background.is(.refreshing) || viewModel.background.is(.updating))
         .onReceive(viewModel.events) { event in
             if case .updated = event {
                 UIDevice.feedback(.success)

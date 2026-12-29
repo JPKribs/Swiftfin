@@ -103,31 +103,21 @@ struct ServerTaskDetailsView: View {
             .animation(.linear(duration: 0.1), value: viewModel.task.state)
             .animation(.linear(duration: 0.1), value: viewModel.task.triggers)
             .navigationTitle(L10n.task)
-            .topBarTrailing {
-                if viewModel.background.states.contains(.updating) {
-                    ProgressView()
-                }
-
+            .toolbar {
                 if isRunning {
-                    if #available(iOS 26, *) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button(L10n.cancel, role: .cancel, action: viewModel.stop)
-                    } else {
-                        Button(L10n.cancel, role: .cancel, action: viewModel.stop)
-                            .backport
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.small)
+                            .tint(.primary)
                     }
                 } else {
-                    if #available(iOS 26, *) {
-                        Button(L10n.start, role: .confirm, action: viewModel.start)
-                    } else {
+                    ToolbarItem(placement: .confirmationAction) {
                         Button(L10n.start, action: viewModel.start)
                             .backport
                             .buttonStyle(.glassProminent)
-                            .controlSize(.small)
                     }
                 }
             }
+            .isLoading(viewModel.background.states.contains(.updating))
             .errorAlert(viewModel.events)
     }
 }

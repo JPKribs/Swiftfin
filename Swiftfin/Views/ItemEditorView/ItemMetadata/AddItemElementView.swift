@@ -54,27 +54,17 @@ struct AddItemElementView<Editor: ItemComponentEditor>: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.states.contains(where: { $0 == .searching || $0 == .updating }) {
-                ProgressView()
-            }
-
-            let saveAction: () -> Void = {
-                viewModel.add([viewModel.editor.makeElement(input: input)])
-            }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    viewModel.add([viewModel.editor.makeElement(input: input)])
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(!isValid || viewModel.background.is(.updating))
             }
-            .enabled(isValid)
         }
+        .isLoading(viewModel.background.states.contains(where: { $0 == .searching || $0 == .updating }))
         .onChange(of: input.name) {
             viewModel.search(input.name)
         }

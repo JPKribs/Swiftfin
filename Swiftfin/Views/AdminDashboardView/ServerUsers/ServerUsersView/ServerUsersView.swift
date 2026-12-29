@@ -27,13 +27,21 @@ struct ServerUsersView: View {
     @State
     private var selectedUsers: Set<String> = []
     @State
-    private var isEditing: Bool = false
+    private var editMode: EditMode = .inactive
     @State
     private var isHiddenFilterActive: Bool = false
     @State
     private var isDisabledFilterActive: Bool = false
     @State
     private var viewModel = ServerUsersViewModel()
+
+    private var isAllSelected: Bool {
+        selectedUsers.count == viewModel.users.count
+    }
+
+    private var isEditing: Bool {
+        editMode.isEditing
+    }
 
     // MARK: - Body
 
@@ -50,77 +58,67 @@ struct ServerUsersView: View {
             }
         }
         .animation(.linear(duration: 0.2), value: viewModel.state)
-        .navigationTitle(L10n.users)
+        .navigationTitle(isEditing ? selectedUsers.count.formatted(.itemCount) : L10n.users)
         .toolbarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isEditing)
+        .interactiveDismissDisabled(isEditing)
         .refreshable {
             await viewModel.getUsers(isHidden: isHiddenFilterActive, isDisabled: isDisabledFilterActive)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                if isEditing {
-                    navigationBarSelectView
+            if isEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button((isAllSelected ? L10n.deselectAll : L10n.selectAll).localizedCapitalized) {
+                        selectedUsers = isAllSelected ? [] : Set(viewModel.users.compactMap(\.id))
+                    }
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .topBarTrailing) {
-                if isEditing {
-                    Button(L10n.cancel, role: .cancel) {
-                        isEditing.toggle()
-
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.cancel, systemImage: "xmark", role: .cancel) {
+                        editMode = .inactive
                         UIDevice.impact(.light)
-
-                        if !isEditing {
-                            selectedUsers.removeAll()
-                        }
+                        selectedUsers.removeAll()
                     }
-                    .foregroundStyle(.primary, .secondary)
-                    .if(true) { view in
-                        if #available(iOS 26.0, *) {
-                            view
-                        } else {
-                            view
-                                .backport
-                                .buttonStyle(.glass)
-                        }
-                    }
-                    .controlSize(.small)
+                    .tint(.primary)
                 }
-            }
 
-            ToolbarItem(placement: .bottomBar) {
-                if isEditing {
-                    Button(L10n.delete, role: .destructive) {
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Spacer()
+
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
                         isPresentingDeleteSelectionConfirmation = true
                     }
                     .backport
                     .buttonStyle(.glassProminent)
                     .disabled(selectedUsers.isEmpty)
                 }
-            }
-        }
-        .navigationBarMenuButton(
-            isLoading: viewModel.background.is(.gettingUsers),
-            isHidden: isEditing
-        ) {
-            Button(L10n.addUser, systemImage: "plus") {
-                router.route(to: .addServerUser())
-            }
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu(L10n.options, systemImage: "ellipsis") {
+                        Button(L10n.addUser, systemImage: "plus") {
+                            router.route(to: .addServerUser())
+                        }
 
-            if viewModel.users.isNotEmpty {
-                Button(L10n.editUsers, systemImage: "checkmark.circle") {
-                    isEditing = true
+                        if viewModel.users.isNotEmpty {
+                            Button(L10n.editUsers, systemImage: "checkmark.circle") {
+                                editMode = .active
+                            }
+                        }
+
+                        Divider()
+
+                        Section(L10n.filters) {
+                            Toggle(L10n.hidden, systemImage: "eye.slash", isOn: $isHiddenFilterActive)
+                            Toggle(L10n.disabled, systemImage: "person.slash", isOn: $isDisabledFilterActive)
+                        }
+                    }
+                    .tint(.primary)
                 }
             }
-
-            Divider()
-
-            Section(L10n.filters) {
-                Toggle(L10n.hidden, systemImage: "eye.slash", isOn: $isHiddenFilterActive)
-                Toggle(L10n.disabled, systemImage: "person.slash", isOn: $isDisabledFilterActive)
-            }
         }
-
+        .environment(\.editMode, $editMode)
+        .isLoading(viewModel.background.states.isNotEmpty)
         .onChange(of: isDisabledFilterActive) {
             viewModel.getUsers(
                 isHidden: isHiddenFilterActive,
@@ -209,33 +207,6 @@ struct ServerUsersView: View {
         .listStyle(.plain)
     }
 
-    // MARK: - Navigation Bar Select/Remove All Content
-
-    @ContentBuilder
-    private var navigationBarSelectView: some View {
-        let isAllSelected: Bool = selectedUsers.count == viewModel.users.count
-
-        Button(isAllSelected ? L10n.removeAll : L10n.selectAll) {
-            if isAllSelected {
-                selectedUsers = []
-            } else {
-                selectedUsers = Set(viewModel.users.compactMap(\.id))
-            }
-        }
-        .foregroundStyle(.primary, .secondary)
-        .if(true) { view in
-            if #available(iOS 26.0, *) {
-                view
-            } else {
-                view
-                    .backport
-                    .buttonStyle(.glass)
-            }
-        }
-        .controlSize(.small)
-        .enabled(isEditing)
-    }
-
     // MARK: - Delete Selected Users Confirmation Actions
 
     @ContentBuilder
@@ -244,7 +215,7 @@ struct ServerUsersView: View {
 
         Button(L10n.confirm, role: .destructive) {
             viewModel.deleteUsers(Array(selectedUsers))
-            isEditing = false
+            editMode = .inactive
             selectedUsers.removeAll()
         }
     }

@@ -141,16 +141,16 @@ struct EditRecordingView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.updating) {
-                ProgressView()
-            } else {
-                Button(L10n.save, action: save)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm, action: save)
                     .backport
                     .buttonStyle(.glassProminent)
-                    .controlSize(.small)
+                    .labelStyle(.iconOnly)
+                    .disabled(viewModel.background.is(.updating))
             }
         }
+        .isLoading(viewModel.background.is(.updating))
         .onReceive(viewModel.events) { event in
             if case .updated = event {
                 UIDevice.feedback(.success)

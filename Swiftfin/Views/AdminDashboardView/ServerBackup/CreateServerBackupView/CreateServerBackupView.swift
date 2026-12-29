@@ -51,24 +51,18 @@ struct CreateServerBackupView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            let saveAction: () -> Void = {
-                UIDevice.impact(.light)
-                viewModel.createBackup(options: backupOptions)
-                router.dismiss()
-            }
-
-            Group {
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    UIDevice.impact(.light)
+                    viewModel.createBackup(options: backupOptions)
+                    router.dismiss()
                 }
+                .backport
+                .buttonStyle(.glassProminent)
+                .disabled(!isValid)
             }
-            .enabled(isValid)
         }
+        .isLoading(viewModel.background.is(.creating))
     }
 }

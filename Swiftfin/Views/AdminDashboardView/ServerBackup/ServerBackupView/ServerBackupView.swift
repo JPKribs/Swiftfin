@@ -67,20 +67,17 @@ struct ServerBackupView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .topBarTrailing {
-            if viewModel.background.is(.creating) {
-                ProgressView()
-            }
-
+        .toolbar {
             if viewModel.backups.isNotEmpty {
-                Button(L10n.add) {
-                    router.route(to: .createBackup(viewModel: viewModel))
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.add, systemImage: "plus") {
+                        router.route(to: .createBackup(viewModel: viewModel))
+                    }
+                    .tint(.primary)
                 }
-                .backport
-                .buttonStyle(.glassProminent)
-                .controlSize(.small)
             }
         }
+        .isLoading(viewModel.background.is(.creating))
         .onReceive(viewModel.events) { event in
             if case .created = event {
                 UIDevice.feedback(.success)

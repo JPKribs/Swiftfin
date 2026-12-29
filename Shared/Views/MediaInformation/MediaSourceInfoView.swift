@@ -76,8 +76,11 @@ struct MediaSourceInfoView: PresentationView {
                 router.dismiss()
             }
             #if os(iOS)
-            .topBarTrailing {
-                source.shareLink
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    source.shareLink
+                        .tint(.primary)
+                }
             }
             #endif
     }

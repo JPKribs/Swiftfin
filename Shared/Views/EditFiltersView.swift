@@ -106,16 +106,6 @@ struct EditFiltersView: View {
                     }
                 }
             }
-
-            if let savedFilter {
-                Section {
-                    Button(L10n.delete, role: .destructive) {
-                        savedFilters.removeAll { $0.id == savedFilter.id }
-                        Notifications[.savedFiltersDidChange].post()
-                        router.dismiss()
-                    }
-                }
-            }
         }
         .toolbarTitleDisplayMode(.inline)
         .navigationTitle(L10n.savedFilter.localizedCapitalized)
@@ -125,29 +115,36 @@ struct EditFiltersView: View {
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            Group {
-                #if os(iOS)
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: save)
-                } else {
-                    Button(L10n.save, action: save)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
+        .toolbar {
+            if let savedFilter {
+                ToolbarItemGroup(placement: UIDevice.isTV ? .topBarTrailing : .bottomBar) {
+                    Spacer()
+
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                        savedFilters.removeAll { $0.id == savedFilter.id }
+                        Notifications[.savedFiltersDidChange].post()
+                        router.dismiss()
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .labelStyle(.iconOnly)
                 }
-                #else
-                Button(L10n.save, action: save)
-                #endif
             }
-            .disabled(
-                trimmedName.isEmpty ||
-                    isDuplicate ||
-                    (
-                        savedFilter?.name == trimmedName &&
-                            savedFilter?.filters == filters
+
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm, action: save)
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .labelStyle(.iconOnly)
+                    .disabled(
+                        trimmedName.isEmpty ||
+                            isDuplicate ||
+                            (
+                                savedFilter?.name == trimmedName &&
+                                    savedFilter?.filters == filters
+                            )
                     )
-            )
+            }
         }
     }
 }

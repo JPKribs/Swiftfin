@@ -242,10 +242,8 @@ struct EditServerConnectionView: View {
                 Button(action: testDraft) {
                     LabeledContent {
                         switch testState {
-                        case .idle, .failure:
+                        case .idle, .failure, .testing:
                             EmptyView()
-                        case .testing:
-                            ProgressView()
                         case .success:
                             Image(systemName: "circle.fill")
                                 .font(.caption)
@@ -262,39 +260,37 @@ struct EditServerConnectionView: View {
                         .foregroundStyle(.red)
                 }
             }
-
-            if isExistingConnection {
-                Button(L10n.delete, role: .destructive) {
-                    viewModel.deleteConnection(connection)
-                    router.dismiss()
-                }
-                .disabled(viewModel.connections.count <= 1 || isCurrentConnection)
-            }
         }
         .navigationTitle(L10n.connection)
+        .isLoading(isTesting)
         .navigationBarCloseButton {
             router.dismiss()
         }
-        .topBarTrailing {
-            let saveAction: () -> Void = {
-                Task { try? await save() }
+        .toolbar {
+            if isExistingConnection {
+                ToolbarItemGroup(placement: UIDevice.isTV ? .topBarTrailing : .bottomBar) {
+                    Spacer()
+
+                    Button(L10n.delete, systemImage: "trash", role: .destructive) {
+                        viewModel.deleteConnection(connection)
+                        router.dismiss()
+                    }
+                    .backport
+                    .buttonStyle(.glassProminent)
+                    .labelStyle(.iconOnly)
+                    .disabled(viewModel.connections.count <= 1 || isCurrentConnection)
+                }
             }
 
-            Group {
-                #if os(iOS)
-                if #available(iOS 26, *) {
-                    Button(L10n.save, role: .confirm, action: saveAction)
-                } else {
-                    Button(L10n.save, action: saveAction)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, systemImage: "checkmark", role: Backport.confirm) {
+                    Task { try? await save() }
                 }
-                #else
-                Button(L10n.save, action: saveAction)
-                #endif
+                .backport
+                .buttonStyle(.glassProminent)
+                .labelStyle(.iconOnly)
+                .disabled(isSaveDisabled)
             }
-            .disabled(isSaveDisabled)
         }
         .animation(.linear(duration: 0.1), value: draft.interface)
         .animation(.linear(duration: 0.1), value: draft.useWifiName)

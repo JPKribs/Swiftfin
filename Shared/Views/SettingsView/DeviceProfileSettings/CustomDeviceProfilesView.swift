@@ -32,13 +32,6 @@ struct CustomDeviceProfilesView: View {
     }
 
     @ContentBuilder
-    private var addButton: some View {
-        Button(L10n.add) {
-            router.route(to: .createDeviceProfile)
-        }
-    }
-
-    @ContentBuilder
     private func deleteButton(profile: CustomDeviceProfile) -> some View {
         Button(L10n.delete, systemImage: "trash", role: .destructive) {
             customProfiles.removeFirst(equalTo: profile)
@@ -53,12 +46,11 @@ struct CustomDeviceProfilesView: View {
             defaultProfileView
         } toolbar: {
             if customProfiles.isNotEmpty {
-                addButton
-                    #if os(iOS)
-                        .backport
-                        .buttonStyle(.glassProminent)
-                        .controlSize(.small)
-                    #endif
+                Button(L10n.add, systemImage: "plus") {
+                    router.route(to: .createDeviceProfile)
+                }
+                .tint(.primary)
+                .labelStyle(.iconOnly)
             }
         }
     }
@@ -93,7 +85,9 @@ struct CustomDeviceProfilesView: View {
     private var customProfileView: some View {
         Section(customDeviceProfileAction == .add ? L10n.custom : L10n.profiles) {
             if customProfiles.isEmpty {
-                addButton
+                Button(L10n.add) {
+                    router.route(to: .createDeviceProfile)
+                }
             }
 
             ForEach($customProfiles, id: \.self) { $profile in
