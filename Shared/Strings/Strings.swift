@@ -736,6 +736,8 @@ internal enum L10n {
   internal static let existsOnServer = L10n.tr("Localizable", "existsOnServer", fallback: "This item exists on your Jellyfin Server.")
   /// Experimental
   internal static let experimental = L10n.tr("Localizable", "experimental", fallback: "Experimental")
+  /// Export
+  internal static let export = L10n.tr("Localizable", "export", fallback: "Export")
   /// Export to Jellyfin
   internal static let exportToJellyfin = L10n.tr("Localizable", "exportToJellyfin", fallback: "Export to Jellyfin")
   /// Logs will be sent to your Jellyfin server, where administrators can read them.
