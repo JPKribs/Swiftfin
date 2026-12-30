@@ -93,6 +93,11 @@ extension MediaInfoSupplement: VideoPlayerSupplement {
                 if let endsAtLabel {
                     Text(endsAtLabel)
                 }
+
+                if (mediaSession.playbackItem?.mediaSource.videoType ?? item.videoType)?.isDisc == true {
+                    WarningLabel(L10n.discPlaybackWarning)
+                        .lineLimit(1)
+                }
             }
             .onChange(of: mediaSession.seconds, initial: true) { _, seconds in
                 let newLabel = makeEndsAtLabel(seconds: seconds)

@@ -110,8 +110,7 @@ extension CustomDeviceProfilesView {
                     Text(L10n.components)
                 } footer: {
                     if !isValid {
-                        Label(L10n.missingCodecValues, systemImage: "exclamationmark.circle.fill")
-                            .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
+                        WarningLabel(L10n.missingCodecValues)
                     }
                 }
             }
@@ -123,8 +122,7 @@ extension CustomDeviceProfilesView {
                 if let value = values.map(\.displayText).joined(separator: Text(verbatim: ", ")) {
                     value
                 } else {
-                    Label(L10n.none, systemImage: "exclamationmark.circle.fill")
-                        .labelStyle(.sectionFooterWithImage(imageStyle: .orange))
+                    WarningLabel(L10n.none)
                 }
             } label: {
                 Text(title)
